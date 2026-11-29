@@ -4873,7 +4873,7 @@
   }
 
   // Collection planning targets depend on the number of compatible tests
-  // in the existing physical source pool: 1–9 use midpoint; 10+ use one-fifth.
+  // in the existing physical source pool: 1–9 use 30% of the difference; 10+ use one-fifth.
   // Directory requirements and special collection rules remain authoritative.
   // Multiple amounts, pediatric minima, alternate matrices and per-vial
   // instructions retain the existing conservative route and parsing.
@@ -4881,15 +4881,21 @@
     if (hasCollectionFillRule(test)) return null;
     if (/\b(?:minimum volume (?:is )?(?:not acceptable|insufficient)|preferred volume (?:is )?required|must (?:submit|provide|collect) (?:the )?preferred volume)\b/i.test(String(test.specialInstructions || ''))) return null;
     const simple = value => {
-      const match = String(value || '').trim().match(/^(\d+(?:\.\d+)?)\s*m\s*l(?:\s+(serum|plasma|whole blood|blood|platelet[- ]poor plasma|rbcs?|red blood cells))?$/i);
+      const match = String(value || '').trim().match(/^(\d+(?:\.\d+)?)\s*m\s*l(?:\s+(serum or plasma|plasma or serum|serum|plasma|whole blood|blood|platelet[- ]poor plasma|rbcs?|red blood cells))?$/i);
       if (!match) return null;
       const ml = Number(match[1]);
-      const matrix = normalizeSearch(match[2] || normalizeSpecimenType(test.specimenType));
+      const selectedMatrix = normalizeSearch(normalizeSpecimenType(test.specimenType));
+      const listedMatrix = normalizeSearch(match[2] || selectedMatrix);
+      // A single stated amount for either serum or plasma applies to the selected route.
+      // Do not reinterpret alternative matrices with different amounts or special handling.
+      const eitherMatrix = /^(?:serum or plasma|plasma or serum)$/.test(listedMatrix);
+      if (eitherMatrix && !/^(?:serum|plasma)$/.test(selectedMatrix)) return null;
+      const matrix = eitherMatrix ? selectedMatrix : listedMatrix;
       return ml > 0 && Number.isFinite(ml) ? { ml, matrix } : null;
     };
     const p = simple(test.preferredVolume), m = simple(test.minimumVolume);
     if (!p || !m || p.matrix !== m.matrix || m.ml > p.ml) return null;
-    return m.ml + (p.ml - m.ml) / (largePool ? 5 : 2);
+    return m.ml + (p.ml - m.ml) * (largePool ? 0.2 : 0.3);
   }
 
   function labcorpVolumePolicyEligible(test) {
