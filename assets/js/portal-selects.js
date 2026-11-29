@@ -61,11 +61,12 @@
       if (/\burine\b|\bcup\b|plastic\s+container/.test(value) &&
           !/\b(?:serum|plasma|whole\s*blood|rbcs?)\b/.test(value))
         return 'tube-trace-metal-container';
-      if (labcorp) return 'tube-transport tube-metal-free-neutral';
-      if (/\bserum\b|red[- ]?label/.test(value)) return 'tube-transport tube-metal-free-red-label';
-      if (/\bplasma\b|whole\s*blood|\brbcs?\b|purple[- ]?label/.test(value))
-        return 'tube-transport tube-metal-free-purple-label';
-      return 'tube-trace-metal-container';
+      const red = /\bserum\b|red[- ]?label/.test(value);
+      const purple = /\bplasma\b|whole\s*blood|\brbcs?\b|red blood cells?|purple[- ]?label/.test(value);
+      if (labcorp && red && purple) return 'tube-transport tube-metal-free-neutral';
+      if (red) return 'tube-transport tube-metal-free-red-label';
+      if (purple) return 'tube-transport tube-metal-free-purple-label';
+      return labcorp ? 'tube-transport tube-metal-free-neutral' : 'tube-trace-metal-container';
     }
     if (/24\s*[- ]?hour\s+urine\s+(?:container|jug)/.test(value)) return 'tube-24h-urine';
     if (/sterile\s+(?:urine\s+)?cup|urine\s+collection\s+cup/.test(value)) return 'tube-urine-cup';
@@ -104,9 +105,9 @@
       'frozen-transport': labcorp ? 'tube-frozen-purple' : 'tube-transport tube-transport-green-top',
       amber:'tube-amber',
       metal:'tube-trace-metal-container',
-      'metal-serum':labcorp ? 'tube-transport tube-metal-free-neutral' : 'tube-transport tube-metal-free-red-label',
+      'metal-serum':'tube-transport tube-metal-free-red-label',
       'metal-purple':'tube-transport tube-metal-free-purple-label',
-      'metal-plasma':'tube-transport tube-metal-free-neutral',
+      'metal-plasma':'tube-transport tube-metal-free-purple-label',
       'metal-urine':'tube-trace-metal-container',
       'metal-other':'tube-trace-metal-container',
       'sterile-cup':'tube-urine-cup', 'urine-cup':'tube-24h-urine',
