@@ -3556,8 +3556,8 @@
     return selectedSstIsTiger() ? bag.tigerSstEstimate : bag.sstEstimate;
   }
 
-  function selectedSstEstimateForTests(tests) {
-    return selectedSstIsTiger() ? tigerSstEstimateForTests(tests) : sstEstimateForTests(tests);
+  function selectedSstEstimateForTests(tests, largeOriginalSstPool = false) {
+    return selectedSstIsTiger() ? tigerSstEstimateForTests(tests, largeOriginalSstPool) : sstEstimateForTests(tests, largeOriginalSstPool);
   }
 
   function setSstTubeMode(mode) {
@@ -4881,10 +4881,16 @@
     if (hasCollectionFillRule(test)) return null;
     if (/\b(?:minimum volume (?:is )?(?:not acceptable|insufficient)|preferred volume (?:is )?required|must (?:submit|provide|collect) (?:the )?preferred volume)\b/i.test(String(test.specialInstructions || ''))) return null;
     const simple = value => {
-      const match = String(value || '').trim().match(/^(\d+(?:\.\d+)?)\s*m\s*l(?:\s+(serum|plasma|whole blood|blood|platelet[- ]poor plasma|rbcs?|red blood cells))?$/i);
+      const match = String(value || '').trim().match(/^(\d+(?:\.\d+)?)\s*m\s*l(?:\s+(serum or plasma|plasma or serum|serum|plasma|whole blood|blood|platelet[- ]poor plasma|rbcs?|red blood cells))?$/i);
       if (!match) return null;
       const ml = Number(match[1]);
-      const matrix = normalizeSearch(match[2] || normalizeSpecimenType(test.specimenType));
+      const selectedMatrix = normalizeSearch(normalizeSpecimenType(test.specimenType));
+      const listedMatrix = normalizeSearch(match[2] || selectedMatrix);
+      // A single stated amount for either serum or plasma applies to the selected route.
+      // Do not reinterpret alternative matrices with different amounts or special handling.
+      const eitherMatrix = /^(?:serum or plasma|plasma or serum)$/.test(listedMatrix);
+      if (eitherMatrix && !/^(?:serum|plasma)$/.test(selectedMatrix)) return null;
+      const matrix = eitherMatrix ? selectedMatrix : listedMatrix;
       return ml > 0 && Number.isFinite(ml) ? { ml, matrix } : null;
     };
     const p = simple(test.preferredVolume), m = simple(test.minimumVolume);
@@ -4911,14 +4917,14 @@
     return target ?? (preferred === null ? minimum : preferred);
   }
 
-  function sstEstimateForTests(tests) {
+  function sstEstimateForTests(tests, largeOriginalSstPool = false) {
     let sharedMl = 0;
     let dedicatedTubes = 0;
     let unmeasuredTubes = 0;
     const unmeasuredTests = [];
 
     const pool = tests.filter(isSstDraw);
-    const largePool = labcorpLargeCompatiblePool(pool);
+    const largePool = largeOriginalSstPool || labcorpLargeCompatiblePool(pool);
     pool.forEach(test => {
       const preferredMl = parseVolumeMl(test.preferredVolume);
       const minimumMl = parseVolumeMl(test.minimumVolume);
@@ -4956,13 +4962,13 @@
     };
   }
 
-  function tigerSstEstimateForTests(tests) {
+  function tigerSstEstimateForTests(tests, largeOriginalSstPool = false) {
     let sharedMl = 0;
     let dedicatedTubes = 0;
     let unmeasuredTubes = 0;
 
     const pool = tests.filter(isSstDraw);
-    const largePool = labcorpLargeCompatiblePool(pool);
+    const largePool = largeOriginalSstPool || labcorpLargeCompatiblePool(pool);
     pool.forEach(test => {
       // Pool usable serum, not the 7.5 mL whole-blood draw volume.
       // Use the same pool-size policy as Gold SST.
@@ -5223,12 +5229,12 @@
     return Array.from(groups.entries()).map(([key, groupTests]) => ({ key, tests: uniqueTests(groupTests) }));
   }
 
-  function tigerSstCollectionEstimateForTests(tests) {
+  function tigerSstCollectionEstimateForTests(tests, largeOriginalSstPool = false) {
     const sstTests = tests.filter(isSstDraw);
     const originalSubmissionTests = sstTests.filter(test => isSpunSstSubmission(test) || isOriginalContainerSubmission(test));
     const transferSourceTests = sstTests.filter(test => !originalSubmissionTests.includes(test));
 
-    const originalEstimate = tigerSstEstimateForTests(originalSubmissionTests);
+    const originalEstimate = tigerSstEstimateForTests(originalSubmissionTests, largeOriginalSstPool);
     const transferGroups = sstTransferDestinationGroups(transferSourceTests).map(group => ({
       ...group,
       estimate: sstTransferGroupEstimate(group, true)
@@ -5243,7 +5249,7 @@
     };
   }
 
-  function sstCollectionEstimateForTests(tests) {
+  function sstCollectionEstimateForTests(tests, largeOriginalSstPool = false) {
     const sstTests = tests.filter(isSstDraw);
     const originalSubmissionTests = sstTests.filter(test => isSpunSstSubmission(test) || isOriginalContainerSubmission(test));
     const transferSourceTests = sstTests.filter(test => !originalSubmissionTests.includes(test));
@@ -5251,7 +5257,7 @@
     // Original-submit SSTs remain separate. Unreviewed transfer tests retain
     // existing destination-specific and explicit count rules. Reviewed compatible
     // frozen components share a volume-based source allocation within each bag.
-    const originalEstimate = sstEstimateForTests(originalSubmissionTests);
+    const originalEstimate = sstEstimateForTests(originalSubmissionTests, largeOriginalSstPool);
     const transferGroups = sstTransferDestinationGroups(transferSourceTests).map(group => ({
       ...group,
       estimate: sstTransferGroupEstimate(group, false)
@@ -5429,6 +5435,14 @@
 
   function buildTransportBagPlan(tests) {
     const bags = new Map();
+    // Apply the 10+ cushion policy across eligible original-submit serum orders
+    // in the same priority, not separately per shipping temperature. Physical
+    // pools, transfers, calibrated fills, and dedicated tubes remain separate.
+    const largeOriginalSstByPriority = new Map([false, true].map(priority => [priority,
+      uniqueTests(tests.filter(test => Boolean(test.isStat) === priority &&
+        isSpunSstSubmission(test) && !/\bunopened\b/i.test(finalTransportContainer(test)) &&
+        !timedSpecimenLabel(test) && normalizeSpecimenType(test.specimenType).toLowerCase() === 'serum' &&
+        labcorpVolumePolicyEligible(test) && specimenPlanningVolumeMl(test) !== null)).length >= 10]));
     tests.forEach(test => {
       const info = transportBagInfo(test);
       const isStat = Boolean(test.isStat);
@@ -5444,8 +5458,9 @@
       .sort((a, b) => a.order - b.order)
       .map(bag => ({
         ...bag,
-        sstEstimate: sstCollectionEstimateForTests(bag.tests),
-        tigerSstEstimate: tigerSstCollectionEstimateForTests(bag.tests),
+        largeOriginalSstPool: largeOriginalSstByPriority.get(bag.isStat),
+        sstEstimate: sstCollectionEstimateForTests(bag.tests, largeOriginalSstByPriority.get(bag.isStat)),
+        tigerSstEstimate: tigerSstCollectionEstimateForTests(bag.tests, largeOriginalSstByPriority.get(bag.isStat)),
         lavenderEstimate: pooledCollectionEstimateForTests(bag.tests, isLavenderDraw),
         redTopEstimate: pooledCollectionEstimateForTests(bag.tests, isRedTopDraw)
       }));
@@ -6922,7 +6937,7 @@
     const separateOriginalSst = test => timedSpecimenLabel(test)
       || /\bunopened\b/i.test(finalTransportContainer(test));
     const spunSstTests = bag.tests.filter(test => isSpunSstSubmission(test) && !separateOriginalSst(test));
-    const spunEstimate = selectedSstEstimateForTests(spunSstTests);
+    const spunEstimate = selectedSstEstimateForTests(spunSstTests, bag.largeOriginalSstPool);
     if (spunEstimate.totalTubes > 0) {
       items.set('sst-spun', {
         key: 'sst-spun',

@@ -369,8 +369,8 @@ window.SEED_TESTS = [
     "drawContainer": "SST / Gold",
     "alternativeContainer": "Red-top serum; green heparin plasma; lavender EDTA plasma",
     "transportContainer": "Plastic Serum Transport Tube",
-    "preferredVolume": "2 mL serum",
-    "minimumVolume": "",
+    "preferredVolume": "1 mL serum",
+    "minimumVolume": "0.5 mL serum",
     "transportTemperature": "Room Temperature",
     "transportTemperatureRaw": "Room Temperature",
     "stability": "14 days at room temperature",
@@ -379,7 +379,7 @@ window.SEED_TESTS = [
     "fastingStatus": "",
     "fastingInstructions": "",
     "status": "active",
-    "source": "LabCorp official test directory (checked 2026-10-21) • https://www.labcorp.com/tests/167015/apolipoprotein-b"
+    "source": "LabCorp official test directory (checked 2026-11-28) • https://www.labcorp.com/tests/167015/apolipoprotein-b"
   },
   {
     "id": "labcorp-120295",
