@@ -35,7 +35,7 @@ async function openCalculator(lab, mode) {
   vm.runInContext(source.replace(hook, `  window.sstAudit = {
     database, expandedCollectionTests, buildTransportBagPlan, buildCollectionPlan, buildSubmissionContents,
     isOriginalContainerSubmission, selectedSstIsTiger, selectedSstEstimateForBag, printSubmissionSourceBadges,
-    printDetailRows, rankLibraryTest, transportContainerFilterCategories, applyUserState
+    printDetailRows, printCollectionSubmissionPlan, rankLibraryTest, transportContainerFilterCategories, applyUserState
   };`),context,{filename:lab.app});
   await Promise.resolve();
   return globals.sstAudit;
@@ -70,6 +70,7 @@ for (const lab of labs) for (const mode of ['gold','tiger']) {
       if (['285','287','7286','34391'].includes(code)) {
         assert.match(row.specialInstructions,/protect(?:ed)? from light.*foil/i,code);
         assert.match(api.printDetailRows(row),/protect(?:ed)? from light/i,code);
+        assert.match(api.printCollectionSubmissionPlan([row]),/print-label-process"><span>Process<\/span><div>Protect from light/i,code);
       }
       if (['081786','503658','520385'].includes(code)) assert.match(row.specialInstructions,/if (?:using a )?red.top/i);
       if (['503658','520385'].includes(code)) assert.match(row.specialInstructions,/frozen shipping only/i);
