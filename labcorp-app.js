@@ -4881,10 +4881,16 @@
     if (hasCollectionFillRule(test)) return null;
     if (/\b(?:minimum volume (?:is )?(?:not acceptable|insufficient)|preferred volume (?:is )?required|must (?:submit|provide|collect) (?:the )?preferred volume)\b/i.test(String(test.specialInstructions || ''))) return null;
     const simple = value => {
-      const match = String(value || '').trim().match(/^(\d+(?:\.\d+)?)\s*m\s*l(?:\s+(serum|plasma|whole blood|blood|platelet[- ]poor plasma|rbcs?|red blood cells))?$/i);
+      const match = String(value || '').trim().match(/^(\d+(?:\.\d+)?)\s*m\s*l(?:\s+(serum or plasma|plasma or serum|serum|plasma|whole blood|blood|platelet[- ]poor plasma|rbcs?|red blood cells))?$/i);
       if (!match) return null;
       const ml = Number(match[1]);
-      const matrix = normalizeSearch(match[2] || normalizeSpecimenType(test.specimenType));
+      const selectedMatrix = normalizeSearch(normalizeSpecimenType(test.specimenType));
+      const listedMatrix = normalizeSearch(match[2] || selectedMatrix);
+      // A single stated amount for either serum or plasma applies to the selected route.
+      // Do not reinterpret alternative matrices with different amounts or special handling.
+      const eitherMatrix = /^(?:serum or plasma|plasma or serum)$/.test(listedMatrix);
+      if (eitherMatrix && !/^(?:serum|plasma)$/.test(selectedMatrix)) return null;
+      const matrix = eitherMatrix ? selectedMatrix : listedMatrix;
       return ml > 0 && Number.isFinite(ml) ? { ml, matrix } : null;
     };
     const p = simple(test.preferredVolume), m = simple(test.minimumVolume);
