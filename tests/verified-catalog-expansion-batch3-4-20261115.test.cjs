@@ -35,8 +35,10 @@ async function calculator(lab,mode='gold'){
 test('new Quest and Labcorp bundles have only reviewed active codes and load before their app',()=>{
  for(const [lab,file,page,app,codes] of [['quest',Q,'index.html','assets/js/app.js',QC],['labcorp',L,'labcorp.html','labcorp-app.js',LC]]){
   const html=read(page),w=seed(lab),list=w.SEED_TESTS;
-  assert(html.includes('src="'+file+'?v=1"'));
-  assert(html.indexOf('src="'+file+'?v=1"')<html.indexOf('src="'+app+'?'));
+  const revision = file === L ? '20261128-sst-submission' : '1';
+  const script = 'src="'+file+'?v='+revision+'"';
+  assert(html.includes(script));
+  assert(html.indexOf(script)<html.indexOf('src="'+app+'?'));
   assert.equal(new Set(list.map(x=>x.testCode)).size,list.length);
   for(const code of codes){
    const r=list.find(x=>x.testCode===code);

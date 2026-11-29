@@ -311,7 +311,7 @@
     "specimenType": "Serum",
     "drawContainer": "SST / Gold",
     "alternativeContainer": "Red-top serum",
-    "transportContainer": "Plastic Serum Transport Tube",
+    "transportContainer": "SST / Gold (spun)",
     "preferredVolume": "2.5 mL serum",
     "minimumVolume": "2 mL",
     "transportTemperature": "Room Temperature",
