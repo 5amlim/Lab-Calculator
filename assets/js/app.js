@@ -4711,8 +4711,8 @@
     const baseline = preferred === null ? minimum : preferred;
     const v = questComparableVolumes(test);
     if (!questVolumePolicyEligible(test) || !v) return baseline;
-    // 1–9 compatible tests: midpoint. 10+: one-fifth above minimum.
-    const target = v.minimum + (v.preferred - v.minimum) / (largePool ? 5 : 2);
+    // 1–9 compatible tests: 30% of the difference. 10+: one-fifth above minimum.
+    const target = v.minimum + (v.preferred - v.minimum) * (largePool ? 0.2 : 0.3);
     // Retain the ordinary one-tube preference only if the documented
     // minimum fits and the test is eligible for volume-based planning.
     return !largePool && v.minimum <= capacity ? Math.min(target, capacity) : target;
