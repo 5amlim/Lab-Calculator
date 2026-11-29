@@ -24,8 +24,40 @@ body:not(.labcorp-page) .tube-cary-blair::before {
   background: linear-gradient(to bottom, #df7d35 0 24%, #f9f1e8 24% 51%, #b95043 51% 100%);
   border: 1px solid #ba6a32; border-radius: 3px 3px 5px 5px;
 }
-/* The Quest metal-free transfer vials use the existing red/purple label rules;
-   Labcorp generic acid-washed vessels use the neutral badge above. */
+/* Shared metal-free transfer vial appearance: serum red, plasma/blood purple. */
+.tube-metal-free-red-label::before,
+.tube-metal-free-purple-label::before {
+  width: 9px;
+  height: 17px;
+  border: 1px solid #9dabb0;
+  border-style: solid;
+  border-radius: 3px 3px 5px 5px;
+  background-clip: padding-box;
+  box-shadow: inset 1px 0 rgba(255, 255, 255, .48);
+}
+.tube-metal-free-red-label::before {
+  background: linear-gradient(to bottom,
+    #fcfdfd 0 23%,
+    #e8eff1 23% 44%,
+    #d64c3a 44% 75%,
+    #e7f0f3 75% 100%);
+}
+.tube-metal-free-purple-label::before {
+  background: linear-gradient(to bottom,
+    #fcfdfd 0 23%,
+    #e8eff1 23% 44%,
+    #b978b5 44% 75%,
+    #e7f0f3 75% 100%);
+}
+@media print {
+  .tube-metal-free-red-label::before,
+  .tube-metal-free-purple-label::before {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+}
+
+
 @media print {
   .tube-affirm::before,.tube-aptima-urine::before,.tube-metal-free-neutral::before,
   .tube-eswab::before,.tube-utm::before,.tube-cary-blair::before {
