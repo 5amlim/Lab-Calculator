@@ -6486,7 +6486,7 @@
     const specimen = normalizeSpecimenType(test.specimenType).toLowerCase();
     const specimenAndContainer = `${specimen} ${value}`;
     const isStandardSerumOrPlasma = isGenericSerumPlasmaTransport(test, container);
-    const isSpecialtyMetalContainer = /acid[- ]?washed|acid[- ]?rinsed|metal[- ]?free|trace[- ]?metal/.test(value);
+    const isSpecialtyMetalContainer = /acid[- ]?washed|acid[- ]?rinsed|metal[- ]?free|trace[- ]?(?:metal|element)/.test(value);
 
     if (/uri[- ]?sponge/.test(value)) return 'tube-urisponge';
     if (/aptima/.test(value)) {
@@ -6499,12 +6499,8 @@
     }
     if (/amber|protect from light|light[- ]?protected/.test(value)) return 'tube-amber';
 
-    // Specialty acid-washed/metal-free tubes must stay neutral, regardless of specimen type.
-    if (isSpecialtyMetalContainer) {
-      if (/\burine\b/.test(specimen) || /\burine\b|\bcup\b/.test(value))
-        return 'tube-trace-metal-container';
-      return 'tube-transport tube-metal-free-neutral';
-    }
+    // Match the shared trace-metal vial badge by specimen type, not cap color.
+    if (isSpecialtyMetalContainer) return metalFreeBadgeClass(value, specimen);
 
     if (/^transport tube$/.test(value)) return 'tube-transport tube-transport-green-top';
     if (isStandardSerumOrPlasma || /transport tube|transfer tube|transfer vial|aliquot|cryovial|screw[- ]?cap|pour[- ]?off|plastic.*(?:vial|container)/.test(value)) {
@@ -6760,10 +6756,10 @@
     if (code === '081162') {
       return [
         { key: '081162-metal-free-plasma', label: 'Metal-Free Plasma Transport Tube',
-          className: 'tube-transport', count: 1, outputSpecimenType: 'Plasma', sharedSplitSource: true,
+          className: 'tube-transport tube-metal-free-purple-label', count: 1, outputSpecimenType: 'Plasma', sharedSplitSource: true,
           detail: 'Separated plasma in acid-washed metal-free tube · refrigerate' },
         { key: '081162-metal-free-rbcs', label: 'Metal-Free Packed Red Blood Cells Transport Tube',
-          className: 'tube-transport', count: 1, outputSpecimenType: 'RBCs', sharedSplitSource: true,
+          className: 'tube-transport tube-metal-free-purple-label', count: 1, outputSpecimenType: 'RBCs', sharedSplitSource: true,
           detail: 'Packed red blood cells in a DIFFERENT acid-washed metal-free tube · refrigerate' }
       ];
     }
@@ -8765,6 +8761,22 @@
     return 'temp-unknown';
   }
 
+  function metalFreeBadgeClass(container, specimen = '') {
+    const value = String(container || '').toLowerCase();
+    const material = String(specimen || '').toLowerCase().trim();
+    if (/\burine\b|\bcup\b/.test(value) || /\burine\b/.test(material)) return 'tube-trace-metal-container';
+    const purple = /\b(?:plasma|whole blood|blood|rbcs?|red blood cells?|packed red cells?)\b/;
+    const serum = /\bserum\b/;
+    // A mixed or unspecified specimen must not imply a specific label.
+    if (purple.test(material) && serum.test(material)) return 'tube-transport tube-metal-free-neutral';
+    if (purple.test(material)) return 'tube-transport tube-metal-free-purple-label';
+    if (serum.test(material)) return 'tube-transport tube-metal-free-red-label';
+    if (purple.test(value) && serum.test(value)) return 'tube-transport tube-metal-free-neutral';
+    if (purple.test(value) || /purple[- ]?label/.test(value)) return 'tube-transport tube-metal-free-purple-label';
+    if (serum.test(value) || /red[- ]?label/.test(value)) return 'tube-transport tube-metal-free-red-label';
+    return /\bcontainer\b/.test(value) ? 'tube-trace-metal-container' : 'tube-transport tube-metal-free-neutral';
+  }
+
   function tubeClass(container) {
     const value = genericTransportName(container).toLowerCase();
     // Sarstedt Salivette cortisol devices have a cobalt blue cap, not a gray tube.
@@ -8814,11 +8826,7 @@
       return 'tube-royal';
     }
 
-    if (/acid[- ]?washed|acid[- ]?rinsed|metal[- ]?free|trace[- ]?(?:metal|element)/.test(value)) {
-      if (/\burine\b|\bcup\b|plastic\s+container/.test(value) &&
-          !/\b(?:serum|plasma|whole blood|rbcs?)\b/.test(value)) return 'tube-trace-metal-container';
-      return 'tube-transport tube-metal-free-neutral';
-    }
+    if (/acid[- ]?washed|acid[- ]?rinsed|metal[- ]?free|trace[- ]?(?:metal|element)/.test(value)) return metalFreeBadgeClass(value);
 
     if (value.includes('tan')) return 'tube-tan';
     if (value.includes('heparin') || value.includes('green')) return 'tube-green';
