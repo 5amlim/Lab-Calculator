@@ -39,7 +39,7 @@ async function load(page,app,lab,appSource=null){
     'buildSubmissionContents,splitSubmissionContainers,isOriginalContainerSubmission,'+
     'canonicalCollectionContainer,urineCollectionType,groupSubmissionContainersForPrint,'+
     'parseVolumeMl,parseSimpleMl,requiredSourceSpecimenMl,pooledCollectionMaterial,'+
-    'buildWholeBloodVolumePlan,bloodVolumeGroupForCollectionItem,hasCollectionFillRule,'+
+    'buildWholeBloodVolumePlan,bloodVolumeGroupForCollectionItem,hasCollectionFillRule,wholeBloodOneTubeTarget,'+
     'recommendedCollectionTubesForTest,volumeForRequirement,wholeBloodConversionFactor,'+
     'volumePolicyEligible:'+(lab==='quest'?'questVolumePolicyEligible':'labcorpVolumePolicyEligible')+','+
     'comparable:typeof comparablePlanningVolumes===\'function\'?comparablePlanningVolumes:null};'),
@@ -76,8 +76,8 @@ const flagsFor=(t,api)=>{
     const {minimum,preferred}=api.comparable(t);
     const planned=api.requiredSourceSpecimenMl(t);
     if(Number.isFinite(planned)&&planned<minimum-1e-8) flags.push('planning_target_below_comparable_minimum');
-    if(simpleBlood(t)&&!near(planned,minimum+0.3*(preferred-minimum))) flags.push('whole_blood_small_pool_policy_mismatch');
-    if(simpleBlood(t)&&!near(api.requiredSourceSpecimenMl(t,true),minimum+0.2*(preferred-minimum))) flags.push('whole_blood_large_pool_policy_mismatch');
+    if(simpleBlood(t)&&!near(planned,api.wholeBloodOneTubeTarget(t,minimum+0.3*(preferred-minimum),minimum))) flags.push('whole_blood_small_pool_policy_mismatch');
+    if(simpleBlood(t)&&!near(api.requiredSourceSpecimenMl(t,true),api.wholeBloodOneTubeTarget(t,minimum+0.2*(preferred-minimum),minimum))) flags.push('whole_blood_large_pool_policy_mismatch');
   }
   return flags;
 };
