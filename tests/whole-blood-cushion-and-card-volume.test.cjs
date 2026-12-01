@@ -16,7 +16,8 @@ for(const [lab,path] of [['Quest','assets/js/app.js'],['Labcorp','labcorp-app.js
     near(api.pooledTubeEstimateForTests(wb,'whole blood').sharedMl,24);
     near(api.requiredSourceSpecimenMl(p),1.3);
     const large={...wb[0],preferredVolume:'7 mL whole blood',minimumVolume:'3 mL blood'};
-    near(api.requiredSourceSpecimenMl(large),4.2);
+    near(api.requiredSourceSpecimenMl(large),4);
+    near(api.requiredSourceSpecimenMl({...large,minimumVolume:'4.1 mL'}),4.97);
     assert.equal(api.comparablePlanningVolumes({...p,minimumVolume:'1 mL whole blood'}),null);
     assert.equal(api.comparablePlanningVolumes({...p,minimumVolume:'1 mL heparin plasma'}),null);
     assert.equal(api.comparablePlanningVolumes({...p,minimumVolume:'1 mL pediatric'}),null);
