@@ -1048,7 +1048,10 @@
   }
 
   function requiredDrawContainerBadges(test, className = 'badge') {
-    const primary = drawContainerBadge(test.drawContainer, className);
+    const fixedSst = collectionTubeException(test);
+    const primary = fixedSst?.fixedSst
+      ? `<span class="${className} tube tube-tiger-sst">${escapeHtml(fixedSst.label)}</span>`
+      : drawContainerBadge(test.drawContainer, className);
     const extras = additionalDrawRequirements(test).filter(requirement => !requirement.transportOnly)
       .map(requirement => drawContainerBadge(requirement.container, className)).join(' ');
     return extras ? `${primary} ${extras}` : primary;
@@ -4568,6 +4571,7 @@
 
   function isSstDraw(test) {
     const value = String(test.drawContainer || '').toLowerCase();
+    if (collectionTubeException(test)?.fixedSst) return false;
     // Microtainers have their own count and must never enter Gold/Tiger pooling.
     if (/microtainer/.test(value)) return false;
     return /\bsst\b|gold|serum separator|red\s*\/\s*black/.test(value);
@@ -5395,6 +5399,10 @@
 
   // Explicit lab requirements override the standard volume estimate.
   const COLLECTION_TUBE_EXCEPTIONS = Object.freeze({
+    // The prenatal screen requires one original SST that can accept a 7 mL draw.
+    ...Object.fromEntries(['310', '325', '336'].map(code =>
+      [code, { count: 1, dedicated: true, fixedSst: true, label: 'Large SST (7 mL draw)' }]
+    )),
     '001917': { count: 2, dedicated: true },
     '120089': { count: 3, dedicated: true },
     '007187': { count: 1, dedicated: true, label: 'Lavender EDTA (7 mL draw)' },
@@ -5411,7 +5419,10 @@
   });
 
   function collectionTubeException(test) {
-    return COLLECTION_TUBE_EXCEPTIONS[String(test.testCode || '').trim()] || null;
+    const exception = COLLECTION_TUBE_EXCEPTIONS[String(test.testCode || '').trim()];
+    if (exception?.fixedSst && !(tubeClass(test.drawContainer) === 'tube-sst' &&
+        /^7 mL whole blood in SST$/i.test(String(test.preferredVolume || '').trim()))) return null;
+    return exception || null;
   }
 
   function reviewedGeneticWholeBlood(test) {
@@ -7852,7 +7863,10 @@
   }
 
   function volumeForRequirement(test, level, conversion) {
-    const value = String(level === 'preferred' ? test.preferredVolume : test.minimumVolume || '');
+    // These orders use the published whole-blood collection path. The
+    // directory's serum aliquot minimum applies to a different specimen path.
+    const fixedSst = collectionTubeException(test)?.fixedSst;
+    const value = String(level === 'preferred' || fixedSst ? test.preferredVolume : test.minimumVolume || '');
     const parsed = parseListedSpecimenVolumeMl(value);
     if (parsed === null) return null;
     let specimenMl = parsed;
@@ -7860,7 +7874,10 @@
     if (count > 1 && !listedVolumeAlreadyTotalsMultipleTubes(value) && listedVolumeIsPerTube(value)) {
       specimenMl *= count;
     }
-    return specimenMl * conversion.factor;
+    // The collection amount can already be expressed as whole blood even
+    // when the specimen sent to the lab is serum from the spun tube.
+    const wholeBloodDraw = /^\s*(?:\d+(?:\.\d+)?|\.\d+)\s*mL\s+(?:of\s+)?whole blood\b/i.test(value);
+    return specimenMl * (wholeBloodDraw ? 1 : conversion.factor);
   }
 
   function buildWholeBloodVolumePlan(collectionTests, collectionItems, card = null) {

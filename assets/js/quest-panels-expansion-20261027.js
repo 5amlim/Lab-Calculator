@@ -26,6 +26,7 @@ const additions=[
       {
         "container": "SST / Gold",
         "count": 3,
+        "submissionCount": 3,
         "purpose": "three dedicated serum SST draws for four serum transport aliquots total",
         "specimenType": "Serum",
         "preferredVolume": "Remaining serum to make 9.7 mL total",

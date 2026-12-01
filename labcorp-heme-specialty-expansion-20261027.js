@@ -58,11 +58,11 @@ const additions=[
         "purpose": "CBC and differential",
         "specimenType": "Whole Blood",
         "preferredVolume": "4 mL full lavender EDTA whole blood",
-        "minimumVolume": "Venous fill to tube capacity; pediatric microtainer 0.5 mL",
+        "minimumVolume": "1 full lavender EDTA tube",
         "transportContainer": "Lavender EDTA (original tube)",
         "transportTemperature": "Room Temperature",
         "spin": "No",
-        "specialInstructions": "Required lavender EDTA whole blood; invert immediately 8-10 times and submit ORIGINAL full tube room temperature, never freeze."
+        "specialInstructions": "Required lavender EDTA whole blood; invert immediately 8-10 times and submit ORIGINAL full tube room temperature, never freeze. The 0.5 mL minimum applies to the pediatric capillary microtainer option."
       }
     ],
     "source": "Labcorp individual test directory checked Oct 2026 • https://www.labcorp.com/tests/004800/iron-deficiency-anemia-cascade-with-complete-blood-count-cbc-with-differential",

@@ -249,7 +249,7 @@
     "alternativeContainer": "Red-top serum",
     "transportContainer": "SST / Gold (spun)",
     "preferredVolume": "4 mL serum",
-    "minimumVolume": "",
+    "minimumVolume": "3 mL serum",
     "transportTemperature": "Room Temperature",
     "transportTemperatureRaw": "Room Temperature",
     "stability": "Verify test-specific duration with current LabCorp directory; room-temperature transport listed in LabCorp allergy test menu",

@@ -6420,6 +6420,16 @@
 
   function splitSubmissionContainers(test) {
     const transport = finalTransportContainer(test);
+    if (String(test.testCode) === '10195' && !test.sourceTestId &&
+        /^frozen light-protected serum transport tube/i.test(transport)) {
+      return [{
+        key: `10195-serum-aliquots|${test.id}`,
+        label: 'Serum Transport Tubes',
+        className: 'tube-transport tube-transport-green-top',
+        count: 2,
+        detail: 'Freeze both aliquots separately · Folate/B12: plastic tube · B2/B3/B5: amber or foil-wrapped tube'
+      }];
+    }
     if (isGrayFluoridePlasmaTransfer(test)) {
       const timepoint = String(test.specialLabeling || 'record exact draw time').trim();
       return [{

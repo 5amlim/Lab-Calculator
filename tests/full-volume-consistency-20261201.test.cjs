@@ -8,7 +8,7 @@ const vm=require('node:vm');
 const root=path.resolve(__dirname,'..');
 const read=p=>fs.readFileSync(path.join(root,p),'utf8');
 
-async function load(page,app,lab,appSource=null){
+async function load(page,app,lab,appSource=null,sstMode=null){
   const files=[...read(page).matchAll(/<script\b[^>]*\bsrc="([^"]+)"[^>]*>/gi)]
     .map(m=>m[1].split('?')[0]);
   const stop=files.indexOf(app);
@@ -21,7 +21,7 @@ async function load(page,app,lab,appSource=null){
   const document={body:{dataset:{galleryLab:lab==='quest'?'Q':'L'}},
     getElementById(id){if(!nodes.has(id))nodes.set(id,node());return nodes.get(id)},
     querySelector(){return null},querySelectorAll(){return []},addEventListener(){},createElement:node};
-  const localStorage={getItem(){return null},setItem(){},removeItem(){}};
+  const localStorage={getItem(key){return key.endsWith('.sstMode.v1') ? sstMode : null},setItem(){},removeItem(){}};
   const sandbox={document,localStorage,console,URL,URLSearchParams,Blob,Response,
     DecompressionStream,atob,btoa,Uint8Array,TextDecoder,TextEncoder,setTimeout,clearTimeout,
     location:{search:'',origin:'https://5amlim.github.io',href:'https://5amlim.github.io/Lab-Calculator/'+page},
@@ -39,7 +39,7 @@ async function load(page,app,lab,appSource=null){
     'buildSubmissionContents,splitSubmissionContainers,isOriginalContainerSubmission,'+
     'canonicalCollectionContainer,urineCollectionType,groupSubmissionContainersForPrint,'+
     'parseVolumeMl,parseSimpleMl,requiredSourceSpecimenMl,pooledCollectionMaterial,'+
-    'buildWholeBloodVolumePlan,bloodVolumeGroupForCollectionItem,hasCollectionFillRule,'+
+    'buildWholeBloodVolumePlan,bloodVolumeGroupForCollectionItem,hasCollectionFillRule,printCollectionWholeBloodDetail,'+
     'wholeBloodOneTubeTarget:typeof wholeBloodOneTubeTarget===\'function\'?wholeBloodOneTubeTarget:null,'+
     'recommendedCollectionTubesForTest,volumeForRequirement,wholeBloodConversionFactor,'+
     'volumePolicyEligible:'+(lab==='quest'?'questVolumePolicyEligible':'labcorpVolumePolicyEligible')+','+
@@ -166,5 +166,57 @@ for(const [lab,page,app] of [['quest','index.html','assets/js/app.js'],['labcorp
     assert.equal(summary.errors,0,'Planner exceptions; see per-record report');
     assert.equal(cardFailures.length,0,'A collection card includes a different card’s tests');
     assert.deepEqual(policyFailures,[],'Whole-blood cushion mismatches; see per-record report');
+  });
+}
+
+
+for (const mode of ['gold', 'tiger']) {
+  test('confirmed directory volume corrections in ' + mode + ' mode', async () => {
+    const quest = await load('index.html', 'assets/js/app.js', 'quest', null, mode);
+    const labcorp = await load('labcorp.html', 'labcorp-app.js', 'labcorp', null, mode);
+    const find = (api, code) => {
+      const row = api.database.find(entry => entry.status === 'active' && entry.testCode === code);
+      assert.ok(row, code);
+      return row;
+    };
+    for (const [code, minimum] of [['7065', 1], ['17708', 0.5], ['19817', 0.25], ['90867', 0.5]]) {
+      const row = find(quest, code);
+      assert.equal(quest.comparable(row).minimum, minimum, code);
+      assert.ok(quest.requiredSourceSpecimenMl(row) >= minimum, code);
+      assert.ok(quest.requiredSourceSpecimenMl(row, true) >= minimum, code);
+    }
+    const physicalPlan = (api, code) => {
+      const tests = api.expandedCollectionTests([find(api, code)]);
+      const bags = api.buildTransportBagPlan(tests);
+      return {
+        items: api.buildCollectionPlan(tests, bags),
+        submissions: bags.flatMap(bag => api.buildSubmissionContents(bag))
+      };
+    };
+    const cognitive = physicalPlan(quest, '18634');
+    assert.equal(total(cognitive.submissions), 5);
+    assert.equal(total(cognitive.submissions.filter(item => !item.originalTube)), 4);
+    const vitamins = physicalPlan(quest, '10195');
+    assert.equal(total(vitamins.submissions), 4);
+    assert.equal(total(vitamins.items), 5);
+    const serumAliquots = vitamins.submissions.find(item => item.label === 'Serum Transport Tubes');
+    assert.equal(serumAliquots.count, 2);
+    assert.match(serumAliquots.detail, /Folate\/B12: plastic tube.*B2\/B3\/B5: amber/);
+    const pediatric = physicalPlan(labcorp, '608035');
+    assert.equal(total(pediatric.items), mode === 'gold' ? 2 : 1);
+    for (const code of ['310', '325', '336']) {
+      const original = physicalPlan(labcorp, code);
+      assert.equal(total(original.items), 1);
+      assert.equal(total(original.submissions), 1);
+      assert.equal(original.items[0].label, 'Large SST (7 mL draw)');
+      assert.equal(original.submissions[0].label, original.items[0].label);
+      const printed = labcorp.printCollectionWholeBloodDetail(original.items[0], []);
+      assert.match(printed, /Preferred<\/b><strong>7 mL/);
+      assert.match(printed, /Minimum<\/b><strong>7 mL/);
+    }
+    const anemia = physicalPlan(labcorp, '004800');
+    const venous = anemia.items.find(item => item.className === 'tube-lavender');
+    const printed = labcorp.printCollectionWholeBloodDetail(venous, []);
+    assert.match(printed, /Minimum<\/b><strong>1 full tube/);
   });
 }
