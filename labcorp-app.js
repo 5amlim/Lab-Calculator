@@ -878,6 +878,21 @@
 
   function normalizeRecord(record, index = 0) {
     record = { ...record };
+    // Official Labcorp 511162: preferred 7 mL, minimum 3 mL whole blood.
+    // The old two-tube setting was derived from preferred yield, not a lab-mandated count.
+    if (String(record.testCode || '').trim() === '511162' && record.status === 'active' &&
+        normalizeSpecimenType(record.specimenType) === 'Whole Blood' &&
+        /lavender|edta/i.test(String(record.drawContainer || '')) &&
+        /^3\s*m\s*l\b/i.test(String(record.minimumVolume || '')) &&
+        /^7\s*m\s*l\b/i.test(String(record.preferredVolume || ''))) {
+      record.preferredVolume = '7 mL whole blood';
+      record.minimumVolume = '3 mL whole blood';
+      record.collectionCount = 1;
+      record.submissionCount = 1;
+      record.specialInstructions = 'Submit original unspun EDTA whole blood at room temperature; do not freeze or share with other orders. Labcorp prefers 7 mL and accepts 3 mL minimum; use a correctly filled 4 mL tube for the minimum-based plan. ACD or the approved buccal swab kit is an alternative. Verify local acceptance.';
+      record.alternativeContainer = 'ACD Yellow Top or Labcorp buccal swab kit';
+      record.source = 'Labcorp official test directory (verified 2026-12-01) • https://www.labcorp.com/tests/511162/factor-ii-prothrombin-dna-analysis';
+    }
     const canonicalName = VERIFIED_TEST_NAMES[String(record.testCode || '').trim()];
     // Migrate older browser overrides that still have (STAT) baked into the name.
     // Keep existing user-created names intact unless they are one of the known
@@ -4966,11 +4981,24 @@
     return uniqueTests(tests.filter(labcorpVolumePolicyEligible)).length >= 10;
   }
 
+  // Ordinary whole-blood originals may use one correctly filled standard tube
+  // when the documented minimum fits, rather than adding a tube solely for cushion.
+  function wholeBloodOneTubeTarget(test, target, minimum) {
+    if (normalizeSpecimenType(test.specimenType) !== 'Whole Blood' ||
+        !['tube-lavender','tube-green','tube-pink','tube-gray','tube-yellow'].includes(tubeClass(test.drawContainer)) ||
+        !isOriginalContainerSubmission(test) || hasCollectionFillRule(test) ||
+        /\bblood culture\b/i.test(String(test.testName || ''))) return target;
+    const capacity = usableSourceSpecimenMl(test, 'whole blood');
+    return minimum <= capacity && target > capacity ? capacity : target;
+  }
+
   function planningTargetOrExistingVolume(test, preferred, minimum, largePool = false) {
     // Keep the existing planning target for dedicated, high-yield, and other
     // protected routes; this change is only to ordinary compatible pools.
     const eligible = labcorpVolumePolicyEligible(test);
     const target = specimenPlanningVolumeMl(test, eligible ? largePool : true, !eligible);
+    const comparable = eligible && comparablePlanningVolumes(test);
+    if (target !== null && comparable) return wholeBloodOneTubeTarget(test, target, comparable.minimum);
     return target ?? (preferred === null ? minimum : preferred);
   }
 
@@ -5386,7 +5414,18 @@
     return COLLECTION_TUBE_EXCEPTIONS[String(test.testCode || '').trim()] || null;
   }
 
+  function reviewedGeneticWholeBlood(test) {
+    if (!['511154','511162','511238'].includes(String(test.testCode || '').trim()) ||
+        normalizeSpecimenType(test.specimenType) !== 'Whole Blood' ||
+        tubeClass(test.drawContainer) !== 'tube-lavender' ||
+        !isOriginalContainerSubmission(test) || explicitCollectionCount(test) !== 1 ||
+        hasCollectionFillRule(test)) return false;
+    const v = comparablePlanningVolumes(test);
+    return !!v && v.minimum === 3 && v.preferred === 7;
+  }
+
   function requiredSourceSpecimenMl(test, largePool = false) {
+    if (reviewedGeneticWholeBlood(test)) return wholeBloodOneTubeTarget(test, 3 + 4 * (largePool ? 0.2 : 0.3), 3);
     const description = String(test.preferredVolume || '');
     // Calibrated citrate tubes and alternative fill sizes are not aliquot volumes.
     if (/^\s*(?:one\s+|1\s+)?full\b[^;]{0,120}\b(?:tube|blue[- ]top|citrate)\b/i.test(description)) return null;
@@ -5430,6 +5469,7 @@
   }
 
   function requiresDedicatedCollectionTube(test) {
+    if (reviewedGeneticWholeBlood(test)) return true;
     if (requiresDistinctDrawTransport(test)) return true;
     const text = `${test.drawContainer || ''} ${test.preferredVolume || ''} ${test.minimumVolume || ''} ${test.specialInstructions || ''}`.toLowerCase();
     return /\bdedicated(?:\s+collection)?\s+tube\b|\bown\s+tube\b|\bdo\s+not\s+share\b|\bfull\s+(?:lavender|red(?:-top)?|edta|collection)?\s*tube\b|\b(?:each|individual)\s+(?:lavender|red(?:-top)?|edta|collection)\s+tube\b/.test(text)
