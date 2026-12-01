@@ -4742,6 +4742,17 @@
     return uniqueTests(tests.filter(questVolumePolicyEligible)).length >= 10;
   }
 
+  // Ordinary whole-blood originals may use one correctly filled standard tube
+  // when the documented minimum fits, rather than adding a tube solely for cushion.
+  function wholeBloodOneTubeTarget(test, target, minimum) {
+    if (normalizeSpecimenType(test.specimenType) !== 'Whole Blood' ||
+        !['tube-lavender','tube-green','tube-pink','tube-gray','tube-yellow'].includes(tubeClass(test.drawContainer)) ||
+        !isOriginalContainerSubmission(test) || hasCollectionFillRule(test) ||
+        /\bblood culture\b/i.test(String(test.testName || ''))) return target;
+    const capacity = usableSourceSpecimenMl(test, 'whole blood');
+    return minimum <= capacity && target > capacity ? capacity : target;
+  }
+
   function questPolicyVolume(test, preferred, minimum, capacity, largePool) {
     const baseline = preferred === null ? minimum : preferred;
     const v = questComparableVolumes(test);
@@ -4750,7 +4761,8 @@
     const target = v.minimum + (v.preferred - v.minimum) * (largePool ? 0.2 : 0.3);
     // Retain the ordinary one-tube preference only if the documented
     // minimum fits and the test is eligible for volume-based planning.
-    return pooledCollectionMaterial(test) !== 'whole blood' && !largePool && v.minimum <= capacity ? Math.min(target, capacity) : target;
+    if (pooledCollectionMaterial(test) === 'whole blood') return wholeBloodOneTubeTarget(test, target, v.minimum);
+    return !largePool && v.minimum <= capacity ? Math.min(target, capacity) : target;
   }
 
   function sstEstimateForTests(tests) {
