@@ -4954,6 +4954,11 @@
       && !requiresDistinctDrawTransport(test) && explicitCollectionCount(test) === 1
       && !(isSstDraw(test) ? requiresDedicatedSst(test) || needsTwoSstForMinimum(test) : requiresDedicatedCollectionTube(test))
       && !needsPreferredSerumYieldSstCount(test)
+      // Do not expand volume optimization to calibrated citrate, packed-cell
+      // yield, or blood culture collection routes without separate validation.
+      && tubeClass(test.drawContainer) !== 'tube-blue'
+      && normalizeSpecimenType(test.specimenType) !== 'RBCs'
+      && !/\bblood culture\b|\bmycobacterial blood culture\b/i.test(String(test.testName || ''))
       && !/\b(?:minimum volume (?:is )?(?:not acceptable|insufficient)|preferred volume (?:is )?required|must (?:submit|provide|collect) (?:the )?preferred volume)\b/i.test(String(test.specialInstructions || ''));
   }
 
