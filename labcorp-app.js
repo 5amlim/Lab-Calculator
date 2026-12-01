@@ -4877,9 +4877,45 @@
   // Directory requirements and special collection rules remain authoritative.
   // Multiple amounts, pediatric minima, alternate matrices and per-vial
   // instructions retain the existing conservative route and parsing.
-  function specimenPlanningVolumeMl(test, largePool = false) {
+  // Parse only a single, unambiguous volume for the selected specimen route.
+  // Do not interpret ranges, different volumes by matrix/age, per-tube amounts,
+  // additional/reflex requirements, or arbitrary trailing instructions as a minimum.
+  function comparablePlanningVolumes(test) {
+    const matrix = value => {
+      const normalized = normalizeSearch(value).replace(/^(?:edta|k2 edta|k3 edta|sodium citrate|citrated|citrate|lithium heparin|sodium heparin|heparinized|heparin|fluoride oxalate|fluoride)\s+/i, '');
+      if (/^(?:blood|whole blood|wholeblood)$/.test(normalized)) return 'whole blood';
+      if (/^(?:rbc|rbcs|red blood cells?)$/.test(normalized)) return 'rbcs';
+      if (/^platelet[- ]poor plasma$/.test(normalized)) return 'platelet poor plasma';
+      return normalized;
+    };
+    const selected = matrix(normalizeSpecimenType(test.specimenType));
+    if (!['whole blood','serum','plasma','platelet poor plasma','rbcs'].includes(selected)) return null;
+    const parse = value => {
+      let text = String(value || '').trim();
+      // A separately listed buccal-swab alternative is not a different blood volume.
+      if (selected === 'whole blood' && /\bswabs?\b/i.test(test.alternativeContainer || '')) {
+        text = text.replace(/\s*\(or\s+(?:\d+|one|two)\s+(?:\w+\s+){0,3}swabs?\)\s*$/i, '');
+      }
+      const m = text.match(/^(\d+(?:\.\d+)?|\.\d+)\s*m\s*l(?:\s+(?:of\s+)?([a-z][a-z0-9 -]*))?$/i);
+      if (!m) return null;
+      let listed = matrix(m[2] || selected);
+      if (/^(?:serum or plasma|plasma or serum)$/.test(listed) && /^(?:serum|plasma)$/.test(selected)) listed = selected;
+      if (listed === 'platelet poor plasma' && selected === 'plasma') listed = selected;
+      // A stated whole-blood draw must not be treated as a processed aliquot.
+      if (listed !== selected) return null;
+      const ml = Number(m[1]);
+      return Number.isFinite(ml) && ml > 0 ? ml : null;
+    };
+    const preferred = parse(test.preferredVolume), minimum = parse(test.minimumVolume);
+    return preferred !== null && minimum !== null && minimum <= preferred ? {preferred, minimum} : null;
+  }
+
+  function specimenPlanningVolumeMl(test, largePool = false, legacyOnly = false) {
     if (hasCollectionFillRule(test)) return null;
     if (/\b(?:minimum volume (?:is )?(?:not acceptable|insufficient)|preferred volume (?:is )?required|must (?:submit|provide|collect) (?:the )?preferred volume)\b/i.test(String(test.specialInstructions || ''))) return null;
+    const comparable = !legacyOnly && comparablePlanningVolumes(test);
+    if (comparable) return comparable.minimum + (comparable.preferred - comparable.minimum) * (largePool ? 0.2 : 0.3);
+    if (!legacyOnly) return null;
     const simple = value => {
       // Reviewed homocysteine route: EDTA plasma is the selected plasma matrix.
       const listed = String(value || '').trim();
@@ -4917,7 +4953,8 @@
   function planningTargetOrExistingVolume(test, preferred, minimum, largePool = false) {
     // Keep the existing planning target for dedicated, high-yield, and other
     // protected routes; this change is only to ordinary compatible pools.
-    const target = specimenPlanningVolumeMl(test, labcorpVolumePolicyEligible(test) ? largePool : true);
+    const eligible = labcorpVolumePolicyEligible(test);
+    const target = specimenPlanningVolumeMl(test, eligible ? largePool : true, !eligible);
     return target ?? (preferred === null ? minimum : preferred);
   }
 
@@ -7770,7 +7807,7 @@
     return specimenMl * conversion.factor;
   }
 
-  function buildWholeBloodVolumePlan(collectionTests, collectionItems) {
+  function buildWholeBloodVolumePlan(collectionTests, collectionItems, card = null) {
     const plannedCounts = new Map();
     collectionItems.forEach(item => {
       const key = `${item.className || ''}|${normalizeSearch(item.label)}`;
@@ -7787,12 +7824,12 @@
       // Microtainer draw volumes are test-specific microcollection volumes.
       // Do not apply the standard 2.5x whole-blood conversion to them.
       if (/^tube-microtainer\b/.test(source.className)) return;
-      const key = `${source.className}|${normalizeSearch(source.label)}`;
+      const key = card ? `${card.className || ''}|${normalizeSearch(card.label)}` : `${source.className}|${normalizeSearch(source.label)}`;
       if (!groups.has(key)) {
         groups.set(key, {
           key,
-          label: source.label,
-          className: source.className,
+          label: card?.label || source.label,
+          className: card?.className || source.className,
           preferredMl: 0,
           minimumMl: 0,
           preferredVerify: 0,
@@ -7847,6 +7884,12 @@
   }
 
   function bloodVolumeGroupForCollectionItem(item, groups) {
+    if (Array.isArray(item.tests) && item.tests.length) {
+      const own = buildWholeBloodVolumePlan(uniqueTests(item.tests), [item], item)[0];
+      // All actual sodium citrate collection tubes must be filled to their calibrated line.
+      if (own && item.className === 'tube-blue') return { ...own, hasFillRule: true, count: item.count };
+      return own || null;
+    }
     const key = `${item.className || ''}|${normalizeSearch(item.label)}`;
     const exact = groups.find(group => group.key === key);
     if (exact) return exact;
@@ -7879,20 +7922,7 @@
         <span class="print-collection-blood-metric"><b>Minimum</b><strong>${escapeHtml(test?.minimumVolume || 'Verify')}</strong></span>
       </span></span>`;
     }
-    // Scoped review: these EDTA cards must show their own matrix-specific draw
-    // requirements, not the combined whole-blood and plasma tube-color total.
-    const reviewedEdtaCodes = new Set(['706994', '511154', '511162', '511238']);
-    const reviewedCitrateCodes = new Set(['164519', '117892', '117705', '164525', '015040']);
-    const cardTests = uniqueTests(item.tests || []);
-    let group = bloodVolumeGroupForCollectionItem(item, wholeBloodGroups);
-    if (item.className === 'tube-lavender' && cardTests.some(test => reviewedEdtaCodes.has(String(test.testCode)))) {
-      group = bloodVolumeGroupForCollectionItem(item, buildWholeBloodVolumePlan(cardTests, [item]));
-    }
-    if (item.className === 'tube-blue' && cardTests.length && cardTests.every(test => reviewedCitrateCodes.has(String(test.testCode))) && group) {
-      // These reviewed coagulation orders require calibrated full citrate tubes.
-      // Preserve the existing quantity and separate frozen submission routes.
-      group = { ...group, count: item.count, hasFillRule: true };
-    }
+    const group = bloodVolumeGroupForCollectionItem(item, wholeBloodGroups);
     if (!group) return '';
     const notes = [];
     if (group.dedicatedTubes > 0) notes.push(`${group.dedicatedTubes} dedicated ${group.dedicatedTubes === 1 ? 'tube' : 'tubes'} included`);
