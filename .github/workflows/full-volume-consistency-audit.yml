@@ -1,0 +1,36 @@
+name: Full volume consistency audit
+on:
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  volume-audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Run whole-blood regression
+        run: node --test tests/whole-blood-cushion-and-card-volume.test.cjs tests/quest-compatible-pool-30pct.test.cjs tests/labcorp-accudraw-volume.test.cjs
+      - name: Audit every active route
+        if: always()
+        env:
+          VOLUME_AUDIT_OUTPUT: volume-audit-results
+          VOLUME_AUDIT_BASE: ${{ github.event.pull_request.base.sha }}
+        run: node --test tests/full-volume-consistency-20261201.test.cjs
+      - name: Check existing collection and print regression suites
+        if: always()
+        run: node --test tests/full-catalog-container-math-audit-20261120.test.cjs tests/source-tube-volume-regression.test.cjs tests/container-grouping-parity-20261115.test.cjs tests/print-identical-container-grouping.test.cjs tests/print-volume-specimen-labels.test.cjs tests/print-transfer-spin.test.cjs tests/print-timed-specimen-grouping.test.cjs
+      - name: Publish per-test audit results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: full-volume-audit-results
+          path: volume-audit-results/
+          if-no-files-found: warn
