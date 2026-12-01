@@ -4881,7 +4881,11 @@
     if (hasCollectionFillRule(test)) return null;
     if (/\b(?:minimum volume (?:is )?(?:not acceptable|insufficient)|preferred volume (?:is )?required|must (?:submit|provide|collect) (?:the )?preferred volume)\b/i.test(String(test.specialInstructions || ''))) return null;
     const simple = value => {
-      const match = String(value || '').trim().match(/^(\d+(?:\.\d+)?)\s*m\s*l(?:\s+(serum or plasma|plasma or serum|serum|plasma|whole blood|blood|platelet[- ]poor plasma|rbcs?|red blood cells))?$/i);
+      // Reviewed homocysteine route: EDTA plasma is the selected plasma matrix.
+      const listed = String(value || '').trim();
+      const normalized = String(test.testCode) === '706994' && normalizeSpecimenType(test.specimenType) === 'Plasma'
+        ? listed.replace(/\s+EDTA\s+plasma$/i, ' plasma') : listed;
+      const match = normalized.match(/^(\d+(?:\.\d+)?)\s*m\s*l(?:\s+(serum or plasma|plasma or serum|serum|plasma|whole blood|blood|platelet[- ]poor plasma|rbcs?|red blood cells))?$/i);
       if (!match) return null;
       const ml = Number(match[1]);
       const selectedMatrix = normalizeSearch(normalizeSpecimenType(test.specimenType));
@@ -5314,6 +5318,8 @@
     '120089': { count: 3, dedicated: true },
     '007187': { count: 1, dedicated: true, label: 'Lavender EDTA (7 mL draw)' },
     '005595': { count: 1, dedicated: true, label: 'Green Heparin (5 mL draw)' },
+    // Labcorp 511035: adult collection is 5 mL in a sodium heparin tube.
+    '511035': { count: 1, dedicated: true, tubeMl: 5, label: 'Green Sodium Heparin (5 mL draw)' },
     '182913': { count: 1, dedicated: true, label: 'Green Lithium Heparin (6 mL minimum in one tube)' },
     // BasoFunction orders require a single original large-volume sodium heparin tube.
     ...Object.fromEntries(
@@ -7873,7 +7879,20 @@
         <span class="print-collection-blood-metric"><b>Minimum</b><strong>${escapeHtml(test?.minimumVolume || 'Verify')}</strong></span>
       </span></span>`;
     }
-    const group = bloodVolumeGroupForCollectionItem(item, wholeBloodGroups);
+    // Scoped review: these EDTA cards must show their own matrix-specific draw
+    // requirements, not the combined whole-blood and plasma tube-color total.
+    const reviewedEdtaCodes = new Set(['706994', '511154', '511162', '511238']);
+    const reviewedCitrateCodes = new Set(['164519', '117892', '117705', '164525', '015040']);
+    const cardTests = uniqueTests(item.tests || []);
+    let group = bloodVolumeGroupForCollectionItem(item, wholeBloodGroups);
+    if (item.className === 'tube-lavender' && cardTests.some(test => reviewedEdtaCodes.has(String(test.testCode)))) {
+      group = bloodVolumeGroupForCollectionItem(item, buildWholeBloodVolumePlan(cardTests, [item]));
+    }
+    if (item.className === 'tube-blue' && cardTests.length && cardTests.every(test => reviewedCitrateCodes.has(String(test.testCode))) && group) {
+      // These reviewed coagulation orders require calibrated full citrate tubes.
+      // Preserve the existing quantity and separate frozen submission routes.
+      group = { ...group, count: item.count, hasFillRule: true };
+    }
     if (!group) return '';
     const notes = [];
     if (group.dedicatedTubes > 0) notes.push(`${group.dedicatedTubes} dedicated ${group.dedicatedTubes === 1 ? 'tube' : 'tubes'} included`);
