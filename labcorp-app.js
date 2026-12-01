@@ -4898,6 +4898,16 @@
       }
       const m = text.match(/^(\d+(?:\.\d+)?|\.\d+)\s*m\s*l(?:\s+(?:of\s+)?([a-z][a-z0-9 -]*))?$/i);
       if (!m) return null;
+      // A qualified amount is comparable only when its additive is compatible
+      // with the chosen source container. Do not reinterpret other routes.
+      const suffix = normalizeSearch(m[2] || '');
+      const draw = normalizeSearch(test.drawContainer || '');
+      if (/^(?:edta|k[23] edta)\s/.test(suffix) && !/\bedta\b|lavender|pink/.test(draw)) return null;
+      if (/^(?:sodium citrate|citrated|citrate)\s/.test(suffix) && !/citrate|blue top|light blue/.test(draw)) return null;
+      if (/^(?:lithium heparin|sodium heparin|heparinized|heparin)\s/.test(suffix) && !/heparin|green/.test(draw)) return null;
+      if (/^lithium heparin\s/.test(suffix) && /sodium heparin/.test(draw)) return null;
+      if (/^sodium heparin\s/.test(suffix) && /lithium heparin/.test(draw)) return null;
+      if (/^(?:fluoride oxalate|fluoride)\s/.test(suffix) && !/fluoride|oxalate|gr[ae]y/.test(draw)) return null;
       let listed = matrix(m[2] || selected);
       if (/^(?:serum or plasma|plasma or serum)$/.test(listed) && /^(?:serum|plasma)$/.test(selected)) listed = selected;
       if (listed === 'platelet poor plasma' && selected === 'plasma') listed = selected;
