@@ -40,6 +40,7 @@ async function load(page,app,lab,appSource=null){
     'canonicalCollectionContainer,urineCollectionType,groupSubmissionContainersForPrint,'+
     'parseVolumeMl,parseSimpleMl,requiredSourceSpecimenMl,pooledCollectionMaterial,'+
     'buildWholeBloodVolumePlan,bloodVolumeGroupForCollectionItem,hasCollectionFillRule,'+
+    'wholeBloodOneTubeTarget:typeof wholeBloodOneTubeTarget===\'function\'?wholeBloodOneTubeTarget:null,'+
     'recommendedCollectionTubesForTest,volumeForRequirement,wholeBloodConversionFactor,'+
     'volumePolicyEligible:'+(lab==='quest'?'questVolumePolicyEligible':'labcorpVolumePolicyEligible')+','+
     'comparable:typeof comparablePlanningVolumes===\'function\'?comparablePlanningVolumes:null};'),
@@ -76,8 +77,8 @@ const flagsFor=(t,api)=>{
     const {minimum,preferred}=api.comparable(t);
     const planned=api.requiredSourceSpecimenMl(t);
     if(Number.isFinite(planned)&&planned<minimum-1e-8) flags.push('planning_target_below_comparable_minimum');
-    if(simpleBlood(t)&&!near(planned,minimum+0.3*(preferred-minimum))) flags.push('whole_blood_small_pool_policy_mismatch');
-    if(simpleBlood(t)&&!near(api.requiredSourceSpecimenMl(t,true),minimum+0.2*(preferred-minimum))) flags.push('whole_blood_large_pool_policy_mismatch');
+    if(simpleBlood(t)&&!near(planned,api.wholeBloodOneTubeTarget(t,minimum+0.3*(preferred-minimum),minimum))) flags.push('whole_blood_small_pool_policy_mismatch');
+    if(simpleBlood(t)&&!near(api.requiredSourceSpecimenMl(t,true),api.wholeBloodOneTubeTarget(t,minimum+0.2*(preferred-minimum),minimum))) flags.push('whole_blood_large_pool_policy_mismatch');
   }
   return flags;
 };
@@ -100,6 +101,15 @@ for(const [lab,page,app] of [['quest','index.html','assets/js/app.js'],['labcorp
     const api=await load(page,app,lab);
     const oldSource=readBase(app),old=oldSource?await load(page,app,lab,oldSource):null;
     const active=api.database.filter(row=>row.status==='active');
+    if(lab==='labcorp'){
+      const codes=['511154','511162','511238','706994'];
+      const selected=codes.map(code=>active.find(row=>String(row.testCode)===code));
+      assert.ok(selected.every(Boolean),'All genetic and Homocysteine records are active');
+      const bags=api.buildTransportBagPlan(selected);
+      const items=api.buildCollectionPlan(selected,bags);
+      assert.equal(items.reduce((sum,item)=>sum+item.count,0),4,'Three separate genetic lavender tubes and one plasma lavender');
+      assert.equal(bags.flatMap(b=>api.buildSubmissionContents(b)).reduce((sum,item)=>sum+item.count,0),4,'Three original whole-blood tubes and one plasma transport tube');
+    }
     assert(active.length>1000,'Full active catalog must load');
     const oldRows=new Map((old?.database||[]).filter(t=>t.status==='active').map(t=>[testId(t),t]));
     const result=[],summary={lab,active:active.length,expandedRoutes:0,wholeBlood:0,eligibleWholeBlood:0,
