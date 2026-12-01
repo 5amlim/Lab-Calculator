@@ -21,7 +21,7 @@ function start(app, scripts) {
     localStorage:{getItem:()=>null,setItem:()=>{},removeItem:()=>{}}, console});
   for(const file of scripts) vm.runInContext(read(file),context,{filename:file});
   vm.runInContext(read(app).replace('  init();',
-    '  window.testApi={normalizeRecord,buildTransportBagPlan,buildCollectionPlan,buildSubmissionContents};'),
+    '  window.testApi={normalizeRecord,buildTransportBagPlan,buildCollectionPlan,buildSubmissionContents,requiredSourceSpecimenMl,usableSourceSpecimenMl};'),
     context,{filename:app});
   return {records:context.window.SEED_TESTS,api:context.window.testApi};
 }
@@ -60,6 +60,10 @@ const labcorp=start('labcorp-app.js',[
 for(const [code,draw,ship] of [['511238',2,2],['511154',2,2],
   ['001917',2,1],['120089',3,1],['225250',2,2],['038901',7,7],
   ['001610',1,1],['020321',1,1],['550655',3,2],
-  ['706994',2,1],['117892',2,1],['550880',1,1],['550420',2,1]])
+  ['706994',1,1],['117892',2,1],['550880',1,1],['550420',2,1]])
   check(labcorp,code,draw,ship);
+// Homocysteine directory: 2 mL preferred, 1 mL minimum plasma.
+const homocysteine = labcorp.api.normalizeRecord(labcorp.records.find(t=>t.testCode==='706994'));
+assert.equal(labcorp.api.requiredSourceSpecimenMl(homocysteine), 1.3);
+assert(labcorp.api.usableSourceSpecimenMl(homocysteine,'plasma') >= 1.3);
 console.log('PASS: documented volume planning, explicit source tubes, and submission counts');
