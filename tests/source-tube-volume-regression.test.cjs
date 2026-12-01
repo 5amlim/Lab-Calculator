@@ -57,7 +57,7 @@ const labcorp=start('labcorp-app.js',[
   'assets/js/labcorp/catalog/workbook-additions-core.js',
   'assets/js/labcorp/catalog/specialty-chemistry-and-hormones.js'
 ]);
-for(const [code,draw,ship] of [['511238',2,2],['511154',2,2],
+for(const [code,draw,ship] of [['511238',1,1],['511154',1,1],
   ['001917',2,1],['120089',3,1],['225250',2,2],['038901',7,7],
   ['001610',1,1],['020321',1,1],['550655',3,2],
   ['706994',1,1],['117892',2,1],['550880',1,1],['550420',2,1]])
