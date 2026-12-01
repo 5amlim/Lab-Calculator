@@ -59,6 +59,37 @@
       "homovanillic acid 24h"
     ],
     "source": "https://cdos.halfpenny.com/labcorp/TestDisplay/340337"
+  },
+  {
+    "id": "labcorp-117994",
+    "testCode": "117994",
+    "testName": "Antiphosphatidylserine Antibodies, IgG, IgM, IgA",
+    "status": "active",
+    "specimenType": "Serum",
+    "drawContainer": "SST / Gold",
+    "alternativeContainer": "Red Top",
+    "transportContainer": "SST / Gold (spun)",
+    "transportTemperature": "Room Temperature",
+    "transportTemperatureRaw": "Room Temperature",
+    "preferredVolume": "1 mL serum",
+    "minimumVolume": "0.5 mL",
+    "spin": "Yes",
+    "stability": "Room 14 days; refrigerated 14 days; frozen 14 days",
+    "specialInstructions": "Allow blood to clot for at least 30 minutes; centrifuge within 2 hours. Submit original spun SST at room temperature. If using red-top serum, transfer separated serum to a serum transport tube. Avoid gross hemolysis, lipemia and bacterial contamination. Confirm exact-code availability and local shipping requirements with receiving Labcorp before collection; an older Labcorp specialty compendium specifies refrigerated serum.",
+    "fastingStatus": "",
+    "fastingInstructions": "",
+    "clinicalCategories": [
+      "immunology",
+      "coagulation"
+    ],
+    "searchAliases": [
+      "antiphosphatidylserine IgG/M/A",
+      "phosphatidylserine antibodies",
+      "aPS antibodies",
+      "antiphosphatidylserine IgA IgG IgM"
+    ],
+    "source": "Labcorp Oklahoma exact performing code 117994: https://www.labcatalog.net/tests/?test=21439 ; Allina Health Labcorp Burlington sendout: https://labs.allinahealth.org/Lab/View?customObjectUID=f0b68b5b-6d27-4f54-b088-f8058a96b6c8&templateUID=ff24f908-cdc8-4068-84eb-6ce60783f288 ; verified 2026-12-01",
+    "turnaroundTime": "3–5 days"
   }
 ];
  const catalog=window.SEED_TESTS||[];
