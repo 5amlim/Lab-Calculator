@@ -4910,7 +4910,7 @@
     return preferred !== null && minimum !== null && minimum <= preferred ? {preferred, minimum} : null;
   }
 
-  function specimenPlanningVolumeMl(test, largePool = false, legacyOnly = false) {
+  function specimenPlanningVolumeMl(test, largePool = false, legacyOnly = !labcorpVolumePolicyEligible(test)) {
     if (hasCollectionFillRule(test)) return null;
     if (/\b(?:minimum volume (?:is )?(?:not acceptable|insufficient)|preferred volume (?:is )?required|must (?:submit|provide|collect) (?:the )?preferred volume)\b/i.test(String(test.specialInstructions || ''))) return null;
     const comparable = !legacyOnly && comparablePlanningVolumes(test);
@@ -4943,7 +4943,8 @@
       && !hasCollectionFillRule(test) && !collectionTubeException(test)
       && !requiresDistinctDrawTransport(test) && explicitCollectionCount(test) === 1
       && !(isSstDraw(test) ? requiresDedicatedSst(test) || needsTwoSstForMinimum(test) : requiresDedicatedCollectionTube(test))
-      && !needsPreferredSerumYieldSstCount(test);
+      && !needsPreferredSerumYieldSstCount(test)
+      && !/\b(?:minimum volume (?:is )?(?:not acceptable|insufficient)|preferred volume (?:is )?required|must (?:submit|provide|collect) (?:the )?preferred volume)\b/i.test(String(test.specialInstructions || ''));
   }
 
   function labcorpLargeCompatiblePool(tests) {
