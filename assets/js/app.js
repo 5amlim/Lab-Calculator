@@ -4681,16 +4681,51 @@
 
   // Apply only to compatible volume-based blood pools, never to mandatory
   // independent draws, fill lines, timed specimens or special tube counts.
-  function questComparableVolumes(test) {
-    const parse = value => {
-      const match = String(value || '').trim().match(/^((?:\d+(?:\.\d+)?|\.\d+))\s*m\s*l(?:\s+(?:of\s+)?(serum|plasma|whole blood|blood|platelet[- ]poor plasma|rbcs?|red blood cells))?$/i);
-      if (!match) return null;
-      const matrix = normalizeSearch(match[2] || normalizeSpecimenType(test.specimenType));
-      const ml = Number(match[1]);
-      return Number.isFinite(ml) && ml > 0 ? { ml, matrix } : null;
+  // Parse only a single, unambiguous volume for the selected specimen route.
+  // Do not interpret ranges, different volumes by matrix/age, per-tube amounts,
+  // additional/reflex requirements, or arbitrary trailing instructions as a minimum.
+  function comparablePlanningVolumes(test) {
+    const matrix = value => {
+      const normalized = normalizeSearch(value).replace(/^(?:edta|k2 edta|k3 edta|sodium citrate|citrated|citrate|lithium heparin|sodium heparin|heparinized|heparin|fluoride oxalate|fluoride)\s+/i, '');
+      if (/^(?:blood|whole blood|wholeblood)$/.test(normalized)) return 'whole blood';
+      if (/^(?:rbc|rbcs|red blood cells?)$/.test(normalized)) return 'rbcs';
+      if (/^platelet[- ]poor plasma$/.test(normalized)) return 'platelet poor plasma';
+      return normalized;
     };
-    const p = parse(test.preferredVolume), m = parse(test.minimumVolume);
-    return p && m && p.matrix === m.matrix && m.ml <= p.ml ? { preferred: p.ml, minimum: m.ml } : null;
+    const selected = matrix(normalizeSpecimenType(test.specimenType));
+    if (!['whole blood','serum','plasma','platelet poor plasma','rbcs'].includes(selected)) return null;
+    const parse = value => {
+      let text = String(value || '').trim();
+      // A separately listed buccal-swab alternative is not a different blood volume.
+      if (selected === 'whole blood' && /\bswabs?\b/i.test(test.alternativeContainer || '')) {
+        text = text.replace(/\s*\(or\s+(?:\d+|one|two)\s+(?:\w+\s+){0,3}swabs?\)\s*$/i, '');
+      }
+      const m = text.match(/^(\d+(?:\.\d+)?|\.\d+)\s*m\s*l(?:\s+(?:of\s+)?([a-z][a-z0-9 -]*))?$/i);
+      if (!m) return null;
+      // A qualified amount is comparable only when its additive is compatible
+      // with the chosen source container. Do not reinterpret other routes.
+      const suffix = normalizeSearch(m[2] || '');
+      const draw = normalizeSearch(test.drawContainer || '');
+      if (/^(?:edta|k[23] edta)\s/.test(suffix) && !/\bedta\b|lavender|pink/.test(draw)) return null;
+      if (/^(?:sodium citrate|citrated|citrate)\s/.test(suffix) && !/citrate|blue top|light blue/.test(draw)) return null;
+      if (/^(?:lithium heparin|sodium heparin|heparinized|heparin)\s/.test(suffix) && !/heparin|green/.test(draw)) return null;
+      if (/^lithium heparin\s/.test(suffix) && /sodium heparin/.test(draw)) return null;
+      if (/^sodium heparin\s/.test(suffix) && /lithium heparin/.test(draw)) return null;
+      if (/^(?:fluoride oxalate|fluoride)\s/.test(suffix) && !/fluoride|oxalate|gr[ae]y/.test(draw)) return null;
+      let listed = matrix(m[2] || selected);
+      if (/^(?:serum or plasma|plasma or serum)$/.test(listed) && /^(?:serum|plasma)$/.test(selected)) listed = selected;
+      if (listed === 'platelet poor plasma' && selected === 'plasma') listed = selected;
+      // A stated whole-blood draw must not be treated as a processed aliquot.
+      if (listed !== selected) return null;
+      const ml = Number(m[1]);
+      return Number.isFinite(ml) && ml > 0 ? ml : null;
+    };
+    const preferred = parse(test.preferredVolume), minimum = parse(test.minimumVolume);
+    return preferred !== null && minimum !== null && minimum <= preferred ? {preferred, minimum} : null;
+  }
+
+  function questComparableVolumes(test) {
+    return comparablePlanningVolumes(test);
   }
 
   function questVolumePolicyEligible(test) {
@@ -4715,7 +4750,7 @@
     const target = v.minimum + (v.preferred - v.minimum) * (largePool ? 0.2 : 0.3);
     // Retain the ordinary one-tube preference only if the documented
     // minimum fits and the test is eligible for volume-based planning.
-    return !largePool && v.minimum <= capacity ? Math.min(target, capacity) : target;
+    return pooledCollectionMaterial(test) !== 'whole blood' && !largePool && v.minimum <= capacity ? Math.min(target, capacity) : target;
   }
 
   function sstEstimateForTests(tests) {
@@ -7274,7 +7309,7 @@
     return specimenMl * conversion.factor;
   }
 
-  function buildWholeBloodVolumePlan(collectionTests, collectionItems) {
+  function buildWholeBloodVolumePlan(collectionTests, collectionItems, card = null) {
     const plannedCounts = new Map();
     collectionItems.forEach(item => {
       const key = `${item.className || ''}|${normalizeSearch(item.label)}`;
@@ -7291,12 +7326,12 @@
       // Microtainer draw volumes are test-specific microcollection volumes.
       // Do not apply the standard 2.5x whole-blood conversion to them.
       if (/^tube-microtainer\b/.test(source.className)) return;
-      const key = `${source.className}|${normalizeSearch(source.label)}`;
+      const key = card ? `${card.className || ''}|${normalizeSearch(card.label)}` : `${source.className}|${normalizeSearch(source.label)}`;
       if (!groups.has(key)) {
         groups.set(key, {
           key,
-          label: source.label,
-          className: source.className,
+          label: card?.label || source.label,
+          className: card?.className || source.className,
           preferredMl: 0,
           minimumMl: 0,
           preferredVerify: 0,
@@ -7351,6 +7386,12 @@
   }
 
   function bloodVolumeGroupForCollectionItem(item, groups) {
+    if (Array.isArray(item.tests) && item.tests.length) {
+      const own = buildWholeBloodVolumePlan(uniqueTests(item.tests), [item], item)[0];
+      // All actual sodium citrate collection tubes must be filled to their calibrated line.
+      if (own && item.className === 'tube-blue') return { ...own, hasFillRule: true, count: item.count };
+      return own || null;
+    }
     const key = `${item.className || ''}|${normalizeSearch(item.label)}`;
     const exact = groups.find(group => group.key === key);
     if (exact) return exact;
