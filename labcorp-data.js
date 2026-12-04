@@ -864,6 +864,7 @@ window.SEED_TESTS = [
   {
     "id": "labcorp-001974",
     "testCode": "001974",
+    "searchAliases": ["019745"],
     "testName": "Thyroxine (T4), Free, Direct",
     "specimenType": "Serum",
     "drawContainer": "SST / Gold",

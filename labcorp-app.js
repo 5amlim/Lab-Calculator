@@ -1631,6 +1631,8 @@
     const { code, name, aliases, nameWords, aliasWords, info, compactTerms, shorthand } = librarySearchIndex(test);
     if (code && q === code) return 2000;
     if (/^\d+$/.test(q)) {
+      // Verified numeric search aliases are suggestions, not order codes.
+      if (aliases.includes(q)) return 1800;
       if (code.startsWith(q)) return 1650;
       if (q.length >= 3 && code.replace(/^0+/, '') === q) return 1550;
       return q.length >= 3 && code.includes(q) ? 1200 : 0;
@@ -2420,6 +2422,7 @@
         let score = 0;
         if (numeric) {
           if (code === q) score = 3000;
+          else if (index.aliases.includes(q)) score = 2600;
           else if (code.startsWith(q)) score = 2300 - Math.min(100, code.length - q.length);
           // Labcorp's published six-digit codes retain leading zeroes.
           // Missing zeroes can be suggested, but never silently rewritten.

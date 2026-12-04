@@ -60,3 +60,16 @@ for (const app of ['assets/js/app.js', 'labcorp-app.js']) {
     assert.equal(findMatches('991099').length, 0);
   });
 }
+
+
+test('Labcorp result-code alias resolves to the canonical order code for review only', () => {
+  const records = [{id: 'labcorp-001974', testCode: '001974', testName: 'Thyroxine (T4), Free, Direct', status: 'active', searchAliases: ['019745']}];
+  const {findMatches, suggestionMatches, isExactBatchMatch, els} = openCalculator('labcorp-app.js', ['findMatches', 'suggestionMatches', 'isExactBatchMatch', 'els'], {records});
+  for (const key of Object.keys(els).filter(key => /Filter$/.test(key))) els[key] = {value: ''};
+  assert.equal(findMatches('019745')[0]?.test.testCode, '001974');
+  assert.equal(suggestionMatches('019745', 'batch')[0]?.test.testCode, '001974');
+  assert.equal(suggestionMatches('019745', 'library')[0]?.test.testCode, '001974');
+  assert.equal(isExactBatchMatch('019745', records[0]), false);
+  assert.equal(isExactBatchMatch('001974', records[0]), true);
+  assert.equal(findMatches('019746').length, 0);
+});
