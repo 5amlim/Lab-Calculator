@@ -1090,7 +1090,7 @@
     const isSst = cls === 'tube-sst';
     const displayClass = isSst ? selectedSstVisualClass() : cls;
     const label = isSst ? selectedSstLabel() : container;
-    return `<span class="${className} tube ${displayClass}">${escapeHtml(label)}${/^tube-microtainer\b/.test(cls) ? ' · MICROTAINER' : ''}</span>`;
+    return `<span class="${className} tube ${displayClass}"${isFixedTigerSst(container) ? ' data-fixed-sst="true"' : ''}>${escapeHtml(label)}${/^tube-microtainer\b/.test(cls) ? ' · MICROTAINER' : ''}</span>`;
   }
 
   function requiredDrawContainerBadges(test, className = 'badge') {
@@ -1131,7 +1131,7 @@
       const isSst = cls === 'tube-sst';
       const visual = isSst ? selectedSstVisualClass() : cls;
       const label = isSst ? `${selectedSstTransportLabel()}${/\bspun\b/i.test(item.label) ? ' (spun)' : ''}` : item.label;
-      return `<span class="${className} tube ${visual}">${escapeHtml(label)}</span>`;
+      return `<span class="${className} tube ${visual}"${isFixedTigerSst(item.label) ? ' data-fixed-sst="true"' : ''}>${escapeHtml(label)}</span>`;
     }).join(' ');
   }
 
@@ -3611,7 +3611,7 @@
     renderLibrary();
     // Keep an open batch-match review visually in sync without resetting any
     // match/confirmation state the user is currently reviewing.
-    els.batchResults.querySelectorAll('.tube-sst, .tube-tiger-sst').forEach(badge => {
+    els.batchResults.querySelectorAll('.tube-sst, .tube-tiger-sst:not([data-fixed-sst])').forEach(badge => {
       badge.classList.remove('tube-sst', 'tube-tiger-sst');
       badge.classList.add(selectedSstVisualClass());
       badge.textContent = selectedSstLabel();
@@ -3846,12 +3846,15 @@
     return null;
   }
 
-  function orderTubeMarkup(step, printMode = false) {
+  function orderTubeMarkup(step, printMode = false, tests = []) {
     const prefix = printMode ? 'print-order-tube' : 'order-tube';
-    const stepLabel = step.key === 'sst' ? selectedSstLabel() : step.label;
-    const stepClass = step.key === 'sst' ? selectedSstVisualClass() : step.tubeClass;
+    const fixedTiger = step.key === 'sst' && tests.some(test => isFixedTigerSst(test.drawContainer));
+    const regularSst = tests.some(isSstDraw);
+    const fixedOnly = fixedTiger && (!regularSst || selectedSstIsTiger());
+    const stepLabel = fixedOnly ? 'Tiger SST (required)' : step.key === 'sst' ? selectedSstLabel() : step.label;
+    const stepClass = fixedOnly ? 'tube-tiger-sst' : step.key === 'sst' ? selectedSstVisualClass() : step.tubeClass;
     const primary = `<span class="${prefix} tube ${stepClass}">${escapeHtml(stepLabel)}</span>`;
-    const secondary = step.secondaryLabel
+    const secondary = fixedTiger && !fixedOnly ? `<span class="${prefix} tube tube-tiger-sst">Tiger SST (required)</span>` : step.secondaryLabel
       ? `<span class="${prefix} tube ${step.secondaryTubeClass}">${escapeHtml(step.secondaryLabel)}</span>`
       : '';
     return `<span class="order-tube-group">${primary}${secondary}</span>`;
@@ -3866,7 +3869,7 @@
       const selected = selectedCategories.has(step.key);
       return `<div class="order-step ${selected ? 'is-selected' : ''}">
         <span class="order-number">${step.number}</span>
-        ${orderTubeMarkup(step)}
+        ${orderTubeMarkup(step, false, tests)}
         <span class="order-additive">${escapeHtml(step.additive)}</span>
         ${selected ? '<span class="order-selected">IN DRAW PLAN</span>' : ''}
       </div>`;
@@ -3877,7 +3880,7 @@
     const selectedCategories = new Set(tests.map(orderCategory).filter(Boolean));
     return `<section class="print-order-section">
       <div class="print-section-heading"><strong>Nurse order of draw</strong><span>Standard sequence for multiple blood tubes</span></div>
-      <div class="print-order-strip">${ORDER_OF_DRAW.map(step => `<div class="print-order-step ${selectedCategories.has(step.key) ? 'is-selected' : ''}"><div class="print-order-top"><span class="print-order-number">${step.number}</span>${orderTubeMarkup(step, true)}</div><span class="print-order-additive">${escapeHtml(step.additive)}</span></div>`).join('')}</div>
+      <div class="print-order-strip">${ORDER_OF_DRAW.map(step => `<div class="print-order-step ${selectedCategories.has(step.key) ? 'is-selected' : ''}"><div class="print-order-top"><span class="print-order-number">${step.number}</span>${orderTubeMarkup(step, true, tests)}</div><span class="print-order-additive">${escapeHtml(step.additive)}</span></div>`).join('')}</div>
       <div class="print-order-note"><strong>Butterfly:</strong> If light blue is first, use a partially filled citrate discard tube to fill tubing dead space, then fill the test tube completely. Confirm additives on tube labels; do not rely on stopper color alone. Follow test-specific official instructions and facility policy.</div>
     </section>`;
   }
@@ -3899,7 +3902,9 @@
     const gestational = window.gestationalTestWarning?.(test);
     if (gestational) add(gestational.label, gestational.note);
 
-    if (code === '4212') {
+    if (code === '16690') {
+      add('Tiger SST · no spin', 'Collect two dedicated Tiger SSTs, 7.5 mL blood each. Submit unspun and refrigerated. Confirm acceptance with the receiving Quest account/service area before collection; the San Juan Capistrano location is listed as not offering this test.');
+    } else if (code === '4212') {
       add('AM draw · 7–9 AM', 'Collect between 7 and 9 AM. Write the collection time on the tube and requisition.');
     } else if (code === '4213') {
       add('PM draw · 3–5 PM', 'Collect between 3 and 5 PM. Write the collection time on the tube and requisition.');
@@ -4614,10 +4619,14 @@
     return { key: 'verify', label: 'Temperature to verify', className: 'bag-verify', order: 5 };
   }
 
+  function isFixedTigerSst(container) {
+    return /^Tiger SST \(required(?:, original tube)?\)$/i.test(String(container || '').trim());
+  }
+
   function isSstDraw(test) {
     const value = String(test.drawContainer || '').toLowerCase();
-    // Microtainers have their own count and must never enter Gold/Tiger pooling.
-    if (/microtainer/.test(value)) return false;
+    // Fixed Tiger SSTs and microtainers retain their own counts; never enter Gold/Tiger pooling.
+    if (/microtainer/.test(value) || isFixedTigerSst(value)) return false;
     return /\bsst\b|gold|serum separator|red\s*\/\s*black/.test(value);
   }
 
@@ -5790,7 +5799,7 @@
   }
 
   function collectionSortRank(item) {
-    if (item.className === 'tube-sst') return 0;
+    if (item.className === 'tube-sst' || item.className === 'tube-tiger-sst') return 0;
     const specimenGroup = collectionSpecimenGroupForItem(item);
     if (specimenGroup === 'blood') return 1;
     if (specimenGroup === 'urine') return 2;
@@ -5991,6 +6000,7 @@
     if (/pink/i.test(draw)) return 'Pink EDTA';
     if (/tan/i.test(draw) && /heparin/i.test(draw)) return 'Tan Sodium Heparin';
     if (/tan/i.test(draw) && /edta|k2/i.test(draw)) return 'K2 EDTA Tan Top';
+    if (isFixedTigerSst(draw)) return draw;
     if (/sst|gold/i.test(draw)) return selectedSstLabel();
     if (/lavender|edta/i.test(draw)) return 'Lavender EDTA';
     if (/sodium\s+heparin/i.test(draw)) return 'Green Sodium Heparin';
@@ -7236,7 +7246,9 @@
       const exceptional = /fully saturate|do not pour|protect from light/i.test(detail) ? detail : '';
       const originalSterileCup = item.className === 'tube-urine-cup'
         && /^sterile cup$/i.test(String(item.label || '').trim());
-      const handling = isSpunSst
+      const handling = isFixedTigerSst(item.label)
+        ? 'Submit in original tube · Do not centrifuge'
+        : isSpunSst
         ? 'Submit in original tube · Spin ✓'
         : `${originalSterileCup ? 'Submit in original container' : 'Submit in original tube'}${spins ? ' · Spin ✓' : ''}`;
       const lightProtection = isMicrotainerSst && /amber/i.test(item.label || '') ? ' · Protect from light' : '';
@@ -8287,6 +8299,7 @@
     if (value.includes('red/yellow') && (value.includes('gray') || value.includes('grey'))) return 'tube-ua-pair';
     if (/gray|grey/.test(value) && /urine|culture|boric/.test(value)) return 'tube-urine-culture';
     if (value.includes('red/yellow') || value.includes('swirl')) return 'tube-ua-swirl';
+    if (isFixedTigerSst(value)) return 'tube-tiger-sst';
     if (value.includes('sst') || value.includes('gold')) return 'tube-sst';
     if (value.includes('lavender')) return 'tube-lavender';
 

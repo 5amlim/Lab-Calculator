@@ -35,7 +35,8 @@ async function openCalculator(lab, mode) {
   vm.runInContext(source.replace(hook, `  window.sstAudit = {
     database, expandedCollectionTests, buildTransportBagPlan, buildCollectionPlan, buildSubmissionContents,
     isOriginalContainerSubmission, selectedSstIsTiger, selectedSstEstimateForBag, printSubmissionSourceBadges,
-    printDetailRows, printCollectionSubmissionPlan, rankLibraryTest, transportContainerFilterCategories, applyUserState
+    printDetailRows, printCollectionSubmissionPlan, rankLibraryTest, transportContainerFilterCategories, applyUserState,
+    printOrderOfDraw, printContainerBadges, drawContainerBadge, isSstDraw
   };`),context,{filename:lab.app});
   await Promise.resolve();
   return globals.sstAudit;
@@ -93,5 +94,53 @@ for (const lab of labs) for (const mode of ['gold','tiger']) {
     const withOverride = api.applyUserState({ overrides:[local], customTests:[] });
     assert.equal(withOverride.find(r=>r.testCode===lab.primary).specialInstructions,local.specialInstructions);
     assert.equal(withOverride.find(r=>r.testCode===lab.primary).transportContainer,local.transportContainer);
+  });
+}
+
+for (const mode of ['gold','tiger']) {
+  test(`Quest 16690 stays dedicated and unspun in ${mode} mode`,async()=>{
+    const api = await openCalculator(labs[0],mode);
+    const rows = api.database.filter(r => r.testCode === '16690');
+    assert.equal(rows.length,1);
+    const row = rows[0];
+    assert.equal(row.status,'active');
+    assert.equal(row.specimenType,'Whole Blood');
+    assert.equal(row.spin,'No');
+    assert.equal(row.preferredVolume,'15 mL whole blood (7.5 mL per tube)');
+    assert.equal(row.minimumVolume,'7.5 mL whole blood total');
+    assert.equal(row.transportTemperature,'Refrigerated');
+    assert.equal(api.rankLibraryTest('16690',row),2000);
+    assert(!api.isSstDraw(row));
+    assert(api.isOriginalContainerSubmission(row));
+    assert(api.transportContainerFilterCategories(row).includes('sst'));
+    const bags = api.buildTransportBagPlan([row]);
+    assert.equal(bags.length,1);
+    assert.match(bags[0].label,/Refrigerated/i);
+    const source = api.buildCollectionPlan([row],bags);
+    assert.equal(source.length,1);
+    assert.equal(source[0].count,2);
+    assert.equal(source[0].className,'tube-tiger-sst');
+    assert.match(source[0].label,/Tiger SST/);
+    const items = api.buildSubmissionContents(bags[0]);
+    assert.equal(items.length,1);
+    assert.equal(items[0].count,2);
+    assert.equal(items[0].className,'tube-tiger-sst');
+    assert(items[0].originalTube);
+    assert.doesNotMatch(items[0].detail,/spun|centrifug/i);
+    assert.match(api.drawContainerBadge(row.drawContainer),/data-fixed-sst="true"/);
+    assert.match(api.printContainerBadges(row),/Tiger SST/);
+    assert.match(api.printOrderOfDraw([row]),/Tiger SST \(required\)/);
+    const print = api.printCollectionSubmissionPlan([row]);
+    assert.match(print,/Tiger SST/);
+    assert.match(print,/Do not centrifuge/i);
+    assert.doesNotMatch(print,/Gold \/ SST|Spin ✓|SST \(Spun\)/i);
+    const other = api.database.find(r=>r.testCode==='265');
+    const combined = api.expandedCollectionTests([row,other]);
+    const mixedBags = api.buildTransportBagPlan(combined);
+    const mixed = api.buildCollectionPlan(combined,mixedBags);
+    assert.equal(mixed.filter(item=>item.className==='tube-tiger-sst').reduce((n,item)=>n+item.count,0),2);
+    assert.equal(mixed.filter(item=>item.className==='tube-sst').reduce((n,item)=>n+item.count,0),1);
+    assert.match(api.printOrderOfDraw(combined),/Tiger SST \(required\)/);
+    if(mode==='gold') assert.match(api.printOrderOfDraw(combined),/Gold \/ SST/);
   });
 }

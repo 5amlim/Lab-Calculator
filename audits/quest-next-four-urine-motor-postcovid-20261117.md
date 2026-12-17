@@ -34,7 +34,7 @@ Original collection tubes and submitted transfer vessels are different physical 
 
 - Nine CSF candidate codes 224, 468, 674, 755, 6705, 7558, 7085, 12598, 12600 were already activated in earlier modules. **Do not re-add** or label as new.
 - 15977 and 90136 neuropathy antibody panels require 37°C cryoglobulin handling and dedicated serum processing not established at clinics.
-- 16690 requires **red/black Tiger SST original** with a special 7.5-mL-per-tube regimen; existing global Gold/Tiger toggle could turn this into incorrect Gold collection. Left unchanged until a reliable no-substitution guard exists.
+- 16690 requires **red/black Tiger SST original** with a special 7.5-mL-per-tube regimen; existing global Gold/Tiger toggle could turn this into incorrect Gold collection. Left unchanged until a reliable no-substitution guard exists. **2026-12-17 update:** Activated as two dedicated, unspun Tiger SSTs, with the Gold/Tiger selector excluded. Verify receiving Quest account/service-area acceptance (SJC not offered in MASTER).
 - 4449 IgM CSF and 14203 SSA 52/60 remain reference-only because available evidence does not independently verify their current Quest code-specific route.
 - 11453 Post COVID Expanded and 11458 Post COVID Coagulation remain reference-only until full independent component packing rules and receiving-lab conditions are verified.
 - 11013, 90137, 11454 and 11457 all have Quest MASTER **San Juan Capistrano not-offered notices**. Activation means code/collection workflow represented, **NOT** universal orderability. Confirm patient region and receiving account before collection.

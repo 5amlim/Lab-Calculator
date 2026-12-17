@@ -5,6 +5,28 @@
   if (!Array.isArray(catalog)) return;
   const verified = [
   {
+    "id": "quest-reconciled-16690",
+    "testCode": "16690",
+    "testName": "IgG, IgA, Indirect Immunofluorescence",
+    "status": "active",
+    "specimenType": "Whole Blood",
+    "drawContainer": "Tiger SST (required)",
+    "transportContainer": "Tiger SST (required, original tube)",
+    "preferredVolume": "15 mL whole blood (7.5 mL per tube)",
+    "minimumVolume": "7.5 mL whole blood total",
+    "collectionCount": 2,
+    "submissionCount": 2,
+    "transportTemperature": "Refrigerated",
+    "transportTemperatureRaw": "Refrigerated",
+    "spin": "No",
+    "stability": "Room temperature: 48 hours; refrigerated: 7 days; frozen: unacceptable",
+    "specialLabeling": "Label WHOLE BLOOD · ORIGINAL TIGER SST",
+    "specialInstructions": "Collect 7.5 mL blood in each of two dedicated red/black Tiger SSTs. Leave unspun and submit both original tubes refrigerated with cold packs. Do not pool with other tests or freeze. If only one tube is sent, it must be full; combined blood minimum is 7.5 mL. Alternative: 6 mL serum (3 mL minimum) from plain red-top (no gel). Quest MASTER lists San Juan Capistrano as not offered; confirm receiving account/service-area availability before collecting.",
+    "clinicalCategories": ["immunology"],
+    "searchAliases": ["Cutaneous Indirect", "IgG IgA IIF", "Indirect immunofluorescence"],
+    "source": "https://testdirectory.questdiagnostics.com/test/test-detail/16690/igg-iga-indirect-immunofluorescence?cc=MASTER&p=r"
+  },
+  {
     "id": "quest-reconciled-17642",
     "testCode": "17642",
     "testName": "CA 19-9, Pleural Fluid",
@@ -2072,7 +2094,6 @@
     ["16596", "Coxiella burnetii DNA, Qualitative Real-Time PCR", "Hold pending verification of a clinic-compatible collection, processing and shipping workflow with the receiving Quest laboratory."],
     ["16597", "Helicobacter pylori Culture", "Hold pending confirmation of the required temperature-controlled processing and shipping capability."],
     ["16688", "Epstein-Barr Virus, ISH with Interpretation", "Requires pathology material or a prepared slide/smear workflow."],
-    ["16690", "IgG, IgA, Indirect Immunofluorescence", "Hold pending verification of a clinic-compatible collection, processing and shipping workflow with the receiving Quest laboratory."],
     ["16720", "Herpes Simplex Virus Type 1 and 2, IHC with Interpretation", "Requires pathology material or a prepared slide/smear workflow."],
     ["16730", "Rubella Virus RNA, Qualitative, Real-Time PCR", "Hold pending verification of a clinic-compatible collection, processing and shipping workflow with the receiving Quest laboratory."],
     ["16741", "QNatal® Chr 13,18,21, SCA, Microdels", "Hold until the specified specialty collection device and an approved clinic shipping route are confirmed."],
