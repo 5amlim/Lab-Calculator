@@ -24,6 +24,17 @@ test('every current active Quest code occurs exactly once in crosswalk',()=>{
  assert.equal(legacy.length,8);
  assert.equal(uncoded.length,16);
 });
+test('reactivated Quest 16690 is present without an unverified LabCorp mapping',()=>{
+ const indexed=indexedQuest.find(r=>r[0]==='16690');
+ const row=byQuest.get('16690');
+ assert.ok(indexed&&row);
+ assert.equal(row[1],indexed[1]);
+ assert.equal(row[2],indexed[2]);
+ assert.equal(row[3],'');
+ assert.equal(row[4],'');
+ assert.ok(!row[8]?.length);
+ assert.match(row[6],/no LabCorp equivalent verified/i);
+});
 test('every current LabCorp code can be represented by the reverse full-index view',()=>{
  assert.equal(ctx.window.QUEST_TO_LABCORP_METADATA.labcorpActiveCount,indexedLab.length);
  assert.equal(labcodes.size,indexedLab.length);
