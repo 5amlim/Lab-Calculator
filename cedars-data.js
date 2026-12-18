@@ -903,3 +903,26 @@ window.CEDARS_TESTS.push(...[
     "sharedSpecimenGroup": "newborn-bilirubin"
   }
 ]);
+
+/* Cedars LAB95 current monograph; separate from the 2022 outreach STAT list. */
+window.CEDARS_TESTS.push({
+  "id": "lactate-stat",
+  "code": "LAB95",
+  "secondaryCode": "LACT",
+  "name": "Lactic acid (lactate)",
+  "category": "Blood",
+  "specimen": "Plasma (sodium fluoride / potassium oxalate)",
+  "collect": "Gray-top blood tube (sodium fluoride / potassium oxalate)",
+  "submit": "Separated plasma in labeled transport tube",
+  "qty": 1,
+  "temp": "On ice · lab within 15 min; frozen plasma if indirect",
+  "containerType": "Gray-top fluoride / oxalate",
+  "testMethod": "Chemistry (lactate to pyruvate)",
+  "requiresPlasmaSeparation": true,
+  "statTat": "STAT 2 hours; routine 8 hours (laboratory reporting time; excludes transport).",
+  "notes": "Keep the gray-top tube on ice from collection. Deliver directly to Cedars within 15 minutes for immediate processing, or return to the clinic lab within 15 minutes, centrifuge immediately, separate the plasma and freeze. Transport plasma frozen. Separated plasma is stable refrigerated or frozen for 3 days. Avoid fist clenching and exercise before collection; minimize tourniquet use. Confirm STAT acceptance and the clinic-processed frozen plasma route with Cedars before drawing. Do not collect if timely laboratory processing cannot be achieved.",
+  "sourceNote": "Cedars-Sinai LAB95 (LACT) monograph supplied December 18, 2026. Confirm current STAT acceptance and transport; collection volume not specified.",
+  "aliases": "lactic acid|lactate|lactic acid blood|LACT|LAB95|gray top blood|grey top blood|sodium fluoride|potassium oxalate|chemistry",
+  "hold": false,
+  "blockReason": ""
+});

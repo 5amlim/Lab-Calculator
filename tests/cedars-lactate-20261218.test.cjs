@@ -1,0 +1,56 @@
+'use strict';
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const vm = require('node:vm');
+const test = require('node:test');
+const read = file => fs.readFileSync(path.join(__dirname, '..', file), 'utf8');
+test('LAB95 resolves by code and synonyms; collection, submission and printing keep the correct plasma workflow', () => {
+  const elements = new Map();
+  const get = id => {
+    if (!elements.has(id)) elements.set(id, {value:'', checked:false, innerHTML:'', textContent:'', classList:{add(){},toggle(){}}, setAttribute(){}, showModal(){}});
+    return elements.get(id);
+  };
+  let printed = false;
+  const sandbox = { window:{localStorage:{setItem(){}},print(){printed=true;}}, document:{getElementById:get}, console };
+  vm.createContext(sandbox);
+  for (const file of ['cedars-data.js','cedars-container-art.js']) vm.runInContext(read(file),sandbox);
+  const app = read('cedars-app.js');
+  const boundary = app.indexOf("  $('cedarsBlockedButton').addEventListener");
+  assert.ok(boundary>0);
+  vm.runInContext(app.slice(0,boundary)+'window.testApi={rank,exactMatches,collectionContainer,cedarsMenuContainerPath,originalCollectionGroup,transportBucket,makeRows,detail,add,printPlan};})();',sandbox);
+  const api = sandbox.window.testApi;
+  const record = sandbox.window.CEDARS_TESTS.find(t=>t.id==='lactate-stat');
+  assert.ok(record && !record.hold);
+  for (const query of ['LAB95','LACT','lactic acid','lactate']) {
+    assert.ok(api.rank(record,query)>0);
+    assert.ok(api.exactMatches(query).includes(record));
+    get('cedarsSearch').value=query;
+    api.makeRows();
+    assert.match(get('cedarsLibraryBody').innerHTML,/data-add="lactate-stat"/);
+  }
+  assert.equal(sandbox.window.CEDARS_CONTAINER_KIND(record.collect),'grayFluoride');
+  assert.equal(sandbox.window.CEDARS_CONTAINER_KIND(record.submit),'plasmaTransport');
+  assert.equal(sandbox.window.CEDARS_CONTAINER_KIND('Gray-top urine culture preservative tube'),'urine');
+  assert.equal(api.collectionContainer(record),record.collect);
+  assert.equal(api.originalCollectionGroup(record).shared,false);
+  assert.match(api.cedarsMenuContainerPath(record),/cedars-container-path-arrow/);
+  assert.match(api.transportBucket(record),/lab within 15 min \/ frozen plasma/);
+  api.detail(record.id);
+  assert.match(get('cedarsInfoBody').innerHTML,/STAT 2 hours; routine 8 hours/);
+  api.add(record.id);
+  assert.match(get('cedarsDraw').innerHTML,/Gray-top blood tube/);
+  assert.match(get('cedarsBags').innerHTML,/freeze and transport frozen/);
+  api.printPlan();
+  assert.ok(printed);
+  const sheet = get('cedarsPrintSheet').innerHTML;
+  assert.match(sheet,/Gray-top blood tube/);
+  assert.match(sheet,/Separated plasma in labeled transport tube/);
+  assert.match(sheet,/spin immediately, separate plasma, freeze and transport frozen/);
+  assert.match(sheet,/STAT 2 hours; routine 8 hours/);
+  assert.doesNotMatch(sheet,/urine culture preservative|NEWBORN BILIRUBIN/);
+  assert.match(read('cedars-container-guide.html'),/cedars\.html\?test=lactate-stat/);
+  assert.match(read('cedars-stat-menu.html'),/Current lactate reference \(LAB95 \/ LACT\)/);
+  const active=sandbox.window.CEDARS_TESTS.filter(t=>!t.hold).length;
+  assert.match(read('assets/js/lab-select.js'),new RegExp('cedars:'+active+'[,]'));
+});

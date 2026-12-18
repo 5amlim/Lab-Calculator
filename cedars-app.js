@@ -25,11 +25,13 @@
     if (test.temp === 'Room Temperature (refrigerate if delayed)') return 'Room temperature · refrigerate if delayed';
     if (test.temp === 'Room Temperature') return 'Room temperature';
     if (test.temp === 'Refrigerated') return 'Refrigerated';
+    if (test.requiresPlasmaSeparation) return 'On ice · lab within 15 min / frozen plasma if indirect';
     if (test.temp === 'Frozen') return 'Frozen';
     if (test.temp === 'Room / Refrigerated') return 'Room or refrigerated: select after confirming stability';
     return 'Transport temperature: verify in current directory';
   };
-  const bagClass = (bucket) => bucket.includes('refrigerate if delayed') ? 'temp-delay' :
+  const bagClass = (bucket) => bucket.includes('lab within 15 min') ? 'temp-urgent' :
+    bucket.includes('refrigerate if delayed') ? 'temp-delay' :
     bucket.includes('deliver immediately') ? 'temp-urgent' :
     bucket === 'Refrigerated' ? 'temp-refrigerated' :
     bucket === 'Frozen' ? 'temp-frozen' : bucket === 'Room temperature' ? 'temp-room' : 'temp-unknown';
@@ -280,7 +282,8 @@
       'csf-culture':'Deliver immediately',
       'afbculture':'Refrigerate routine specimens; confirm CSF / gastric aspirate handling',
       'cdiff':'Standard: all three ParaPak vials',
-      'fecal-guaiac':'Guaiac, not FIT; clean vial option'
+      'fecal-guaiac':'Guaiac, not FIT; clean vial option',
+      'lactate-stat':'On ice · lab within 15 min; spin, separate and freeze if indirect'
     };
     return details[test.id] || test.specimen || '';
   };
@@ -296,6 +299,7 @@
     if (volume && !/^(verify|not specified|n\/a|unknown)$/i.test(volume))
       parts.push('Volume: ' + volume);
     if (test.statLocalWorkflow) parts.push('Newborn STAT · ONE FULL amber SST microtainer for TBIL + DBIL · PROTECT FROM LIGHT · CALL APOLLO · 2h from Cedars receipt');
+    if (test.statTat && !test.statLocalWorkflow) parts.push(test.statTat);
     if (test.secondaryCode) parts.push('Code: ' + test.secondaryCode);
     return parts.filter(Boolean).join(' · ');
   };
@@ -306,6 +310,7 @@
     test.category === 'Stool' &&
     (test.id === 'fecal-fit' || /\b(?:FOBT-CHEK|FIT sampling bottle|dedicated stool collection kit)\b/i.test(String(test.collect || '')));
   const collectionContainer = (test) =>
+    test.requiresPlasmaSeparation ? test.collect :
     requiresOriginalStoolKit(test) ? test.collect :
     (test.category === 'Urine' || test.category === 'Stool') ? 'Sterile cup' :
     // For swabs and culture bottles, the transport kit IS the collection
@@ -331,10 +336,10 @@
     const sameCup = canonical(source) === 'sterile cup' && canonical(target) === 'sterile cup';
     const unchanged = canonical(source) === canonical(target) ||
       /^(?:submit|send)\s+(?:in\s+)?(?:the\s+)?original\s+(?:tube|cup|container)$/i.test(target);
-    // Only urine/stool collection-to-preservative workflows show transfer
+    // Explicit plasma-separation and urine/stool preservative workflows show transfer
     // arrows. Swab transport kits and blood culture bottles are used directly
     // to collect the specimen, not transferred after the collection.
-    const transfer = (test.category === 'Urine' || test.category === 'Stool') && !unchanged;
+    const transfer = (test.requiresPlasmaSeparation || test.category === 'Urine' || test.category === 'Stool') && !unchanged;
     const cls = specimenClass(test.category);
     const pill = (value, role) =>
       '<span class="cedars-container-name ' + cls + '" aria-label="' + role + '">' + esc(value) + '</span>';
@@ -374,7 +379,7 @@
     if (/vancomycin|drug level|therapeutic|toxicology/.test(value)) return 'Therapeutic drug monitoring';
     if (/sedimentation|esr\b|blood count|cbc\b|coagulation|platelet/.test(value))
       return 'Hematology & coagulation';
-    if (/procalcitonin|electrolyte|chemistry|metabolic|bilirubin/.test(value)) return 'Chemistry & biomarkers';
+    if (/procalcitonin|electrolyte|chemistry|metabolic|bilirubin|lactate|lactic acid/.test(value)) return 'Chemistry & biomarkers';
     return 'Other clinical tests';
   }
   function cedarsGroupLabel(test, mode) {
@@ -436,7 +441,7 @@
        (test.statReference2022 ? '<div class="cedars-stat-legacy-tag" title="Listed on the April 2022 Cedars outreach STAT reference. Verify current availability.">STAT ELIGIBLE</div>' : '') +
        (test.statLocalWorkflow ? '<div class="cedars-stat-local-tag" title="Local newborn STAT workflow; TAT begins when Cedars receives the specimen.">NEWBORN STAT · 2H AFTER RECEIPT</div>' : '') +
       (test.hold ? '<span class="cedars-hold">' + esc(test.blockReason || 'Collection requirements pending review') + '</span>' : '') + '</td>' +
-      '<td><div class="cedars-container-cell">' + photoArt(primaryCedarsMenuContainer(test), 'table') +
+      '<td><div class="cedars-container-cell">' + photoArt(test.requiresPlasmaSeparation ? test.collect : primaryCedarsMenuContainer(test), 'table') +
       '<div class="cedars-container-copy"><div class="cedars-specimen-name">' + esc(primaryCedarsMenuSpecimen(test)) + '</div>' +
       cedarsMenuContainerPath({...test, submit: primaryCedarsMenuContainer(test)}) + '</div></div></td>' +
       '<td><span class="badge ' + (isUnknown(test) ? 'temp-unknown' : bagClass(transportBucket(test))) + '">' +
@@ -508,7 +513,7 @@
       key:'other|' + collectionContainer(test),
       container:collectionContainer(test),
       category:test.category,
-      subtitle:'',
+      subtitle:test.requiresPlasmaSeparation ? 'Keep on ice; reach a lab within 15 minutes' : '',
       shared:false
     };
   };
@@ -594,6 +599,7 @@
           photoArt(test.submit, 'card') +
           '<div><strong>' + esc(test.name) + specimenBadge(test.category) +
           '</strong><small>' + esc(test.submit) + '</small>' +
+          (test.requiresPlasmaSeparation ? '<small class="cedars-single-vial-note">Direct to Cedars on ice within 15 min, or reach clinic lab within 15 min; spin immediately, separate plasma, freeze and transport frozen. Confirm acceptance.</small>' : '') +
           (test.id === 'afbculture' ? '<small class="cedars-single-vial-note">CSF / gastric aspirate: verify handling before refrigeration.</small>' : '') +
           (test.singleVialOption ? '<small class="cedars-single-vial-note">' + esc(test.singleVialOption) + '</small>' : '') +
           '</div></div>').join('') + '</div>').join('') :
@@ -608,7 +614,7 @@
     const order = ['eSwab','UTM','cobas urine','cobas swab','Affirm / ATTS',
       'Gray-top urine culture','UA swirl-top','3-vial ParaPak','Clean stool vial',
       'Adult blood culture','Pediatric blood culture','Myco/F Lytic',
-      'Gold SST','Lavender EDTA','Green heparin','Red serum','Microtainer',
+      'Gold SST','Lavender EDTA','Green heparin','Gray-top fluoride / oxalate','Red serum','Microtainer',
       'Sterile container','Sterile 50 mL tube','FIT bottle','SurePath','Other / verify'];
     const sorted = Array.from(counts).sort(([a],[b]) =>
       order.indexOf(a) - order.indexOf(b) || a.localeCompare(b));
@@ -669,7 +675,7 @@
       '<p class="cedars-illustration-note">Color-matched illustration based on supplied kit photos. Verify the actual manufacturer container before collecting.</p>' +
       '<div class="cedars-summary-notice"><strong>' +
       (test.hold ? esc(test.blockReason || 'Collection requirements pending review') + '. Verify required supplies and receiving-lab acceptance before collecting or submitting.' :
-        (test.statLocalWorkflow ? 'NEWBORN STAT: 1 full amber SST microtainer for TBIL + DBIL. PROTECT FROM LIGHT. Submit STAT and CALL APOLLO.' : '2023 reference only: verify the current Cedars/Lexicomp instructions.')) +
+        (test.statLocalWorkflow ? 'NEWBORN STAT: 1 full amber SST microtainer for TBIL + DBIL. PROTECT FROM LIGHT. Submit STAT and CALL APOLLO.' : test.requiresPlasmaSeparation ? 'Keep on ice and reach a laboratory within 15 minutes. Confirm current Cedars STAT acceptance and the planned route.' : '2023 reference only: verify the current Cedars/Lexicomp instructions.')) +
       '</strong></div>' +
       '<dl>' +
       '<dt>Test code</dt><dd>' + esc([test.code, test.secondaryCode].filter(Boolean).join(' / ') || 'Not supplied') + '</dd>' +
@@ -698,6 +704,7 @@
           ).join('') + '</ul><small>The cart uses the default tube only. Confirm the selected alternative and adjust collection instructions before collecting.</small></dd>'
         : '') +
       '<dt>Transport</dt><dd>' + esc(test.temp) + '</dd>' +
+      (test.statTat && !test.statLocalWorkflow ? '<dt>Turnaround</dt><dd>' + esc(test.statTat) + '</dd>' : '') +
       '<dt>Handling notes</dt><dd>' + esc(test.notes || 'Verify current requirements.') + '</dd>' +
       '<dt>Source</dt><dd>' + esc(source(test)) + '</dd></dl>';
     $('cedarsInfoDialog').showModal();
@@ -730,10 +737,10 @@
     // First-stream, clean-catch, and first-morning AFB collection remain separate.
     // Each test still has its own required transport tube and fill/handling rules.
     const initialCollection = (test) => collectionContainer(test);
-    const mustTransfer = (test) => (test.category === 'Urine' || test.category === 'Stool') &&
+    const mustTransfer = (test) => test.requiresPlasmaSeparation || ((test.category === 'Urine' || test.category === 'Stool') &&
       !requiresOriginalStoolKit(test) &&
       !/^(?:sterile\s+)?(?:specimen\s+)?(?:cup|container)(?:\s*\(urine\))?$/i.test(String(test.submit || '').trim()) &&
-      !/^sterile\s+(?:specimen\s+)?cup\s*\(urine\)$/i.test(String(test.submit || '').trim());
+      !/^sterile\s+(?:specimen\s+)?cup\s*\(urine\)$/i.test(String(test.submit || '').trim()));
     const initialCountFor = (test) => (test.category === 'Urine' || test.category === 'Stool') ?
       1 : Math.max(1, Number(test.qty) || 1);
     const countFor = (test) => Math.max(1, Number(test.qty) || 1);
@@ -745,6 +752,7 @@
       return '';
     };
     const transferDirections = (test) => {
+      if (test.requiresPlasmaSeparation) return '<small class="cedars-print-submit-step"><strong>Direct to Cedars on ice within 15 min, or reach clinic lab within 15 min; spin immediately, separate plasma, freeze and transport frozen.</strong> Confirm Cedars acceptance.</small>';
       if (!mustTransfer(test)) return '<small class="cedars-print-submit-step is-original">' +
         (requiresOriginalStoolKit(test) ? 'Submit the original stool sampling bottle.' :
           'Submit the original sterile cup.') + ' No transfer needed.</small>';
@@ -851,8 +859,9 @@
             ? '<small class="cedars-print-test-code">' +
               esc([test.code,test.secondaryCode].filter(Boolean).join(' / ')) + '</small>' : '') +
           printDetailContainerPath(test) +
-          ((test.category === 'Urine' || test.category === 'Stool')
+          ((test.requiresPlasmaSeparation || test.category === 'Urine' || test.category === 'Stool')
             ? transferDirections(test) : '') +
+          (test.statTat && !test.statLocalWorkflow ? '<small class="cedars-print-count-note">' + esc(test.statTat) + '</small>' : '') +
           (test.category === 'Stool' && countFor(test)>1
             ? '<small class="cedars-print-count-note">' +
               countFor(test) + ' separate kit vials (standard)</small>' : '') +

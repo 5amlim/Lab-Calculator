@@ -164,6 +164,8 @@
       case 'formalin': return roundBottomTube(47,7,34,82,'#c987a1','10%','#b38558');
       case 'amberMicrotainer': return amberMicrotainer();
       case 'microtainer': return microtainer();
+      case 'grayFluoride': return bloodTube('#919a9f','NaF');
+      case 'plasmaTransport': return roundBottomTube(49,6,30,83,'#e2e7e8','PLASMA','#f5e9ad');
       case 'goldSst': return bloodTube('#d4a326','SST');
       case 'lavenderEdta': return bloodTube('#9980bb','EDTA');
       case 'greenHeparin': return bloodTube('#399a77','HEP');
@@ -195,6 +197,8 @@
     formalin:'Pink-cap 10 percent Formalin stool vial',
     amberMicrotainer:'Amber SST microtainer, one full vial for newborn TBIL and DBIL; protect from light',
     microtainer:'Newborn microtainer options: red, mint green, or dark green; protect from light',
+    grayFluoride:'Gray-top sodium fluoride / potassium oxalate blood tube',
+    plasmaTransport:'Labeled transport tube containing separated plasma (schematic)',
     goldSst:'Gold-cap serum separator (SST) collection tube',
     lavenderEdta:'Lavender-cap EDTA whole-blood tube',
     greenHeparin:'Green-cap heparin blood collection tube',
@@ -219,6 +223,8 @@
     if (/para.?pak|parapak|3.vial|all three para/.test(s))return 'parapak';
     if (/10% formalin|10 percent formalin/.test(s))return 'formalin';
     if (/red.*yellow.*swirl|swirl.top|urinalysis preservative|ua preservative/.test(s))return 'ua';
+    if (/fluoride|oxalate|gray.top.*blood|grey.top.*blood/.test(s))return 'grayFluoride';
+    if (/separated plasma.*transport tube|plasma transport tube/.test(s))return 'plasmaTransport';
     if (/gray.top|gray[- ]cap.*urine/.test(s))return 'urine';
     if (/cobas.*urine|urine.*cobas/.test(s))return 'cobasUrine';
     if (/cobas.*swab|cobas.*pcr media|pcr.*dual swab/.test(s))return 'cobasSwab';
