@@ -1,0 +1,16 @@
+/* Standalone notice is intentionally independent of calculator styles. */
+.calculator-policy {
+  margin: 0;
+  background: #f5f7f9;
+  color: #182d42;
+  font: 16px/1.65 system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+.calculator-policy main { max-width: 760px; padding: clamp(20px, 5vw, 54px); margin: auto; }
+.calculator-policy h1 { font-size: clamp(27px, 4vw, 38px); line-height: 1.2; margin: 24px 0 12px; }
+.calculator-policy h2 { font-size: 21px; line-height: 1.3; margin: 0 0 10px; }
+.calculator-policy section { border-top: 1px solid #c7d5df; padding: 20px 0; }
+.calculator-policy p, .calculator-policy ul { margin: 0 0 12px; }
+.calculator-policy a { color: #175484; text-decoration: underline; text-underline-offset: 3px; }
+.calculator-policy nav { display: flex; flex-wrap: wrap; gap: 10px 20px; }
+.calculator-policy .policy-updated { color: #43566a; font-size: 14px; }
+.calculator-policy :focus-visible { outline: 3px solid #174a78; outline-offset: 3px; }
