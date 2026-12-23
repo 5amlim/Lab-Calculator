@@ -14,7 +14,7 @@ test('LAB95 resolves by code and synonyms; collection, submission and printing k
   let printed = false;
   const sandbox = { window:{localStorage:{setItem(){}},print(){printed=true;}}, document:{getElementById:get}, console };
   vm.createContext(sandbox);
-  for (const file of ['cedars-data.js','cedars-container-art.js']) vm.runInContext(read(file),sandbox);
+  for (const file of ['cedars-data.js','cedars-container-art.js','lab-smart-search.js']) vm.runInContext(read(file),sandbox);
   const app = read('cedars-app.js');
   const boundary = app.indexOf("  $('cedarsBlockedButton').addEventListener");
   assert.ok(boundary>0);

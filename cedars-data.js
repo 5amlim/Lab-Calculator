@@ -12,7 +12,7 @@ window.CEDARS_TESTS = [
     "temp": "Room Temperature",
     "notes": "For swab-based bacterial, throat, wound, anaerobic or fungal/yeast cultures ordered by the provider. Use the white-top eSwab. Confirm the specific culture order, collection site and specimen acceptance in current Cedars instructions.",
     "sourceNote": "Local swab culture workflow; verify test/site acceptance against Cedars",
-    "aliases": "culture eswab e swab aerobic throat wound anaerobic fungal yeast swab",
+    "aliases": "culture eswab e swab aerobic throat wound anaerobic fungal yeast swab|swab culture|e swab culture|swab bacterial culture|culture swab",
     "hold": false,
     "blockReason": "",
     "containerType": "eSwab"
@@ -29,7 +29,7 @@ window.CEDARS_TESTS = [
     "temp": "Room Temperature",
     "notes": "Use the gray-top urine culture preservative tube for the Local workflow. Confirm fill requirements, transfer procedure, and stability with Cedars. The historical guide lists a different urine culture container.",
     "slide": "3, 11",
-    "aliases": "ucx gray top culture urine",
+    "aliases": "ucx gray top culture urine|UCx|urine bacterial culture|urinary culture",
     "sourceNote": "Local gray-top workflow; confirm with Cedars",
     "hold": false,
     "blockReason": "",
@@ -47,7 +47,7 @@ window.CEDARS_TESTS = [
     "temp": "Room Temperature",
     "notes": "Use red/yellow swirl-top urinalysis tube. Confirm minimum volume, fill, transport conditions and whether this specific UA is accepted by Cedars.",
     "sourceNote": "Local collection workflow; verify Cedars UA acceptance",
-    "aliases": "UA complete urinalysis red yellow swirl urine",
+    "aliases": "UA complete urinalysis red yellow swirl urine|UA|urine analysis|urinalysis complete",
     "containerType": "UA swirl-top"
   },
   {
@@ -62,7 +62,7 @@ window.CEDARS_TESTS = [
     "temp": "Room Temperature",
     "notes": "Standard stool workflow: submit all three separate ParaPak vials (yellow C & S, pink 10% formalin, white clean). Follow assay-specific specimen acceptance and transport requirements before collection. Collect and submit all 3 vials shown in the reference photo: C & S Medium (yellow cap), 10% Formalin (pink cap), and Clean Vial (white cap). Fill to each vial's mark. Follow the current assay-specific stool PCR instructions.",
     "slide": "16",
-    "aliases": "stool pcr bacterial gastrointestinal",
+    "aliases": "stool pcr bacterial gastrointestinal|stool bacterial PCR|enteric bacterial PCR|GI bacterial PCR",
     "hold": false,
     "blockReason": "",
     "containerType": "3-vial ParaPak"
@@ -79,7 +79,7 @@ window.CEDARS_TESTS = [
     "temp": "Room Temperature",
     "notes": "Standard stool workflow: submit all three separate ParaPak vials (yellow C & S, pink 10% formalin, white clean). Follow assay-specific specimen acceptance and transport requirements before collection. Collect and submit all 3 vials shown in the reference photo: C & S Medium (yellow cap), 10% Formalin (pink cap), and Clean Vial (white cap). Fill to each vial's mark. Avoid contamination with water, urine or toilet paper and verify assay-specific requirements.",
     "slide": "17",
-    "aliases": "LAB7369 giardia cryptosporidium entamoeba",
+    "aliases": "LAB7369 giardia cryptosporidium entamoeba|stool parasite PCR|enteric parasite PCR|GI parasite PCR",
     "hold": false,
     "blockReason": "",
     "containerType": "3-vial ParaPak"
@@ -102,7 +102,7 @@ window.CEDARS_TESTS = [
       "Anorectal (rectal)"
     ],
     "slide": "3, 7",
-    "aliases": "ct ng chlamydia gonorrhoeae gc|endocervical|vaginal|pharyngeal|throat|anorectal|rectal",
+    "aliases": "ct ng chlamydia gonorrhoeae gc|endocervical|vaginal|pharyngeal|throat|anorectal|rectal|GC CT PCR|CT NG NAAT|chlamydia trachomatis swab|neisseria gonorrhoeae swab|CTNG|CT/NG swab",
     "hold": false,
     "blockReason": "",
     "containerType": "cobas swab"
@@ -119,7 +119,7 @@ window.CEDARS_TESTS = [
     "temp": "Room Temperature",
     "notes": "Use the cobas urine PCR collection kit. Confirm first-stream urine and the kit fill/transfer steps against current Cedars instructions.",
     "slide": "3, 7",
-    "aliases": "ct ng gc gonorrhoeae",
+    "aliases": "ct ng gc gonorrhoeae|GC CT PCR|CT NG NAAT|chlamydia trachomatis urine|neisseria gonorrhoeae urine|CTNG|CT/NG urine",
     "hold": false,
     "blockReason": "",
     "containerType": "cobas urine"
@@ -136,7 +136,7 @@ window.CEDARS_TESTS = [
     "temp": "Room Temperature",
     "notes": "The collection workflow uses the Affirm / ATTS kit for vaginitis/vaginosis. Confirm current order, swab collection instructions and transport conditions with Cedars.",
     "slide": "3, 5",
-    "aliases": "affirm atts vaginitis vaginosis bacterial vaginosis bv",
+    "aliases": "affirm atts vaginitis vaginosis bacterial vaginosis bv|bacterial vaginosis|vaginitis test|BV testing|Affirm ATTS",
     "hold": false,
     "blockReason": "",
     "containerType": "Affirm / ATTS"
@@ -153,7 +153,7 @@ window.CEDARS_TESTS = [
     "temp": "Room Temperature",
     "notes": "Adult blood culture two-bottle set. Confirm draw volume per bottle and current skin prep, collection and transport procedures; do not substitute pediatric instructions.",
     "slide": "3, 18",
-    "aliases": "bactec culture blood",
+    "aliases": "bactec culture blood|adult blood culture|blood culture set|blood cultures",
     "sourceNote": "Local adult blood culture workflow; verify Cedars protocol",
     "hold": false,
     "blockReason": "",
@@ -172,11 +172,12 @@ window.CEDARS_TESTS = [
     "temp": "Room Temperature",
     "notes": "Pediatric blood culture workflow. Verify whether the pediatric order requires one or two bottles and volume based on patient size. The set count shown is a provisional 2-pack, not validated pediatric collection guidance.",
     "sourceNote": "Local pediatric blood culture option; verify exact set and volumes",
-    "aliases": "peds pediatric blood cultures",
+    "aliases": "peds pediatric blood cultures|pediatric blood culture|paediatric blood culture|peds blood culture",
     "containerType": "Pediatric blood culture"
   },
   {
     "id": "throat-culture",
+    "aliases": "throat culture|pharyngeal culture|throat swab culture",
     "code": "",
     "name": "Throat swab culture",
     "category": "Swab",
@@ -204,7 +205,7 @@ window.CEDARS_TESTS = [
     "temp": "Room Temperature",
     "notes": "For wound or aerobic CULTURES using a swab, collect with white-top eSwab. This does not authorize sterile-container, tissue, fluid or non-swab specimen handling.",
     "slide": "2-3",
-    "aliases": "aerobic culture wound abscess swab",
+    "aliases": "aerobic culture wound abscess swab|wound swab culture|aerobic bacterial culture|aerobic wound culture",
     "hold": false,
     "blockReason": "",
     "sourceNote": "Local swab culture workflow; verify test/site acceptance against Cedars",
@@ -212,6 +213,7 @@ window.CEDARS_TESTS = [
   },
   {
     "id": "anaerobic-culture",
+    "aliases": "anaerobe culture|anaerobic bacterial culture|anaerobic wound culture",
     "code": "",
     "name": "Anaerobic swab culture",
     "category": "Swab",
@@ -229,6 +231,7 @@ window.CEDARS_TESTS = [
   },
   {
     "id": "mrsa-screen",
+    "aliases": "MRSA screen|MSSA screen|staph aureus screen|staphylococcus aureus screening|MRSA culture|MSSA culture",
     "code": "",
     "name": "Methicillin-resistant and methicillin-susceptible Staphylococcus aureus (MRSA/MSSA) screen",
     "category": "Swab",
@@ -246,6 +249,7 @@ window.CEDARS_TESTS = [
   },
   {
     "id": "vre-screen",
+    "aliases": "VRE screen|VRE culture|vancomycin resistant enterococcus screening|perirectal VRE",
     "code": "",
     "name": "Vancomycin-resistant Enterococcus (VRE) culture, peri-rectal",
     "category": "Swab",
@@ -273,7 +277,7 @@ window.CEDARS_TESTS = [
     "temp": "Room Temperature",
     "notes": "White-top eSwab applies to swab-based fungal or yeast CULTURES only. Does not apply to fungal BLOOD culture or tissue/non-swab collections. Verify accepted collection site and assay in current Cedars instructions.",
     "slide": "2-3",
-    "aliases": "fungal culture yeast swab nonblood",
+    "aliases": "fungal culture yeast swab nonblood|yeast culture|fungus culture|fungal swab|mycology culture",
     "hold": false,
     "blockReason": "",
     "sourceNote": "Local swab culture workflow; verify test/site acceptance against Cedars",
@@ -292,7 +296,7 @@ window.CEDARS_TESTS = [
     "temp": "Room Temperature",
     "notes": "Collect respiratory swab in red-top UTM for the indicated panel. Confirm approved collection site, swab type and current assay transport stability.",
     "slide": "2",
-    "aliases": "respiratory pcr virus panel",
+    "aliases": "respiratory pcr virus panel|RVP|respiratory viral PCR|respiratory virus PCR|respiratory viral panel",
     "hold": false,
     "blockReason": "",
     "sourceNote": "Cedars swab collection guide: UTM for respiratory virus panels",
@@ -310,7 +314,7 @@ window.CEDARS_TESTS = [
     "temp": "Room Temperature",
     "notes": "Collect lesion swab in red-top UTM per the referenced Cedars swab guide. Confirm specimen/site and current assay acceptance.",
     "slide": "2",
-    "aliases": "herpes zoster varicella",
+    "aliases": "herpes zoster varicella|herpes simplex|herpes simplex virus|HSV PCR|VZV PCR|varicella zoster virus|shingles PCR|chickenpox PCR|lesion herpes PCR",
     "hold": false,
     "blockReason": "",
     "sourceNote": "Cedars swab collection guide: UTM for HSV/VZV",
@@ -328,7 +332,7 @@ window.CEDARS_TESTS = [
     "temp": "Refrigerated",
     "notes": "The Cedars AFB culture monograph includes urine as a specimen type and specifies a sterile transport vessel; a sterile leak-proof specimen cup is the local default, and a 50 mL sterile transport tube is an accepted alternative. Bag each specimen individually. Prior Cedars guide recommends first-morning urine. Refrigerate for transport per local workflow. Confirm urine collection volume, number of specimens and current transport instructions in the complete monograph.",
     "slide": "11",
-    "aliases": "AFB urine|urine mycobacteria|urine tuberculosis culture|urine TB culture",
+    "aliases": "AFB urine|urine mycobacteria|urine tuberculosis culture|urine TB culture|acid fast bacilli urine|urine mycobacterial culture",
     "hold": false,
     "blockReason": "",
     "containerType": "Sterile container",
@@ -352,7 +356,7 @@ window.CEDARS_TESTS = [
     "secondaryCode": "LAB1628",
     "volumeDisplay": "1 mL",
     "sourceNote": "Cedars Lexicomp screenshot: Legionella Urinary Antigen LGFA, CS-Link LAB1628",
-    "aliases": "Legionella urinary antigen|Legionella antigen|Legionella direct|LAB1628|LGFA"
+    "aliases": "Legionella urinary antigen|Legionella antigen|Legionella direct|LAB1628|LGFA|legionella urine antigen|legionella UAg|legionella pneumophila antigen"
   },
   {
     "id": "stool-ova",
@@ -367,7 +371,7 @@ window.CEDARS_TESTS = [
     "hold": true,
     "notes": "Ova and parasite testing is not currently offered through this guide. Do not collect/send as a substitute for the separately listed enteric parasite PCR assay. Contact Sam for current alternatives.",
     "slide": "13",
-    "aliases": "o&p stool ova parasites",
+    "aliases": "o&p stool ova parasites|O&P|O and P|ova parasites|ova and parasite exam|stool parasite microscopy",
     "blockReason": "Ova and parasite testing is no longer available through this workflow",
     "sourceNote": "Cedars stool collection guide and historical O&P instructions: verify preservation",
     "containerType": "3-vial ParaPak"
@@ -384,13 +388,14 @@ window.CEDARS_TESTS = [
     "temp": "Verify",
     "notes": "Guide lists no special diet for OBLA. Confirm kit instructions.",
     "slide": "14",
-    "aliases": "fecal immunochemical test",
+    "aliases": "fecal immunochemical test|FIT|faecal immunochemical test|FOBT|immunochemical fecal occult blood",
     "hold": true,
     "blockReason": "Collection requirements pending review",
     "containerType": "FIT bottle"
   },
   {
     "id": "fecal-guaiac",
+    "searchExclude": ["fit", "fecal immunochemical", "faecal immunochemical"],
     "code": "OCLT",
     "name": "Fecal occult blood (guaiac / Hemoccult SENSA)",
     "category": "Stool",
@@ -401,7 +406,7 @@ window.CEDARS_TESTS = [
     "temp": "Room Temperature (refrigerate if delayed)",
     "notes": "Standard stool workflow: submit all three separate ParaPak vials (yellow C & S, pink 10% formalin, white clean). Three-vial submission is the preferred planning default, but the white-cap clean unpreserved vial (or accepted sterile unpreserved container) alone is an accepted single-vial collection option for this test. The test itself uses the unpreserved specimen; do not substitute preserved material. Cedars monograph: collect raw stool without preservative in a sterile container. White-cap clean vial is an unpreserved option shown in the Cedars collection guide; a sterile unpreserved cup may also be accepted. Transport immediately; refrigerate if delayed. This is guaiac (Hemoccult SENSA), not FIT; check patient preparation, volume and collection instructions.",
     "slide": "14",
-    "aliases": "FOBT|fecal occult blood|occult blood|guaiac|Hemoccult SENSA|stool occult blood|LAB694",
+    "aliases": "FOBT|fecal occult blood|occult blood|guaiac|Hemoccult SENSA|stool occult blood|LAB694|gFOBT|guaiac fecal occult blood test|guaiac stool test",
     "hold": false,
     "blockReason": "",
     "sourceNote": "Cedars Lexicomp screenshot: Occult Blood, Fecal OCLT (Outreach), CS-Link LAB694",
@@ -412,6 +417,7 @@ window.CEDARS_TESTS = [
   },
   {
     "id": "blood-afb",
+    "aliases": "AFB blood culture|acid fast bacilli blood|mycobacterial blood culture",
     "code": "",
     "name": "AFB / mycobacterial blood culture",
     "category": "Blood",
@@ -429,6 +435,7 @@ window.CEDARS_TESTS = [
   },
   {
     "id": "blood-fungal",
+    "aliases": "fungal blood cultures|fungus blood culture|yeast blood culture",
     "code": "",
     "name": "Fungal blood culture",
     "category": "Blood",
@@ -456,7 +463,7 @@ window.CEDARS_TESTS = [
     "temp": "Refrigerated",
     "notes": "Collect body fluid aseptically in an unpreserved sterile cup; refrigerate for this specified Local body-fluid workflow. Verify fluid type, volume and prompt transport with Cedars. CSF must follow its separate immediate-delivery instructions.",
     "slide": "21",
-    "aliases": "body fluid culture gram stain sterile cup pleural joint synovial fluid",
+    "aliases": "body fluid culture gram stain sterile cup pleural joint synovial fluid|joint fluid culture|synovial fluid culture|pleural fluid culture|body fluid gram stain",
     "hold": false,
     "blockReason": "",
     "sourceNote": "Local workflow instruction: refrigerated sterile cup for body fluid culture + Gram stain",
@@ -500,11 +507,12 @@ window.CEDARS_TESTS = [
     ],
     "sourceNote": "Cedars Lexicomp screenshot: Mycobacteria Culture AFBC (current excerpt); sterile specimen cup added as an owner-confirmed collection option",
     "containerType": "Sterile container",
-    "aliases": "AFB|mycobacteria|acid-fast bacilli|TB culture|AFB culture|AFBC|AFB smear|sputum AFB|body fluid AFB|gastric aspirate AFB|tissue AFB|CSF AFB|sterile cup|sterile specimen cup|leak proof cup",
+    "aliases": "AFB|mycobacteria|acid-fast bacilli|TB culture|AFB culture|AFBC|AFB smear|sputum AFB|body fluid AFB|gastric aspirate AFB|tissue AFB|CSF AFB|sterile cup|sterile specimen cup|leak proof cup|acid fast culture|mycobacterial culture|mycobacterium culture|TB mycobacterial culture",
     "volumeDisplay": "Source-dependent; see details"
   },
   {
     "id": "pap-surepath",
+    "aliases": "Pap test|Papanicolaou test|cervical cytology|SurePath Pap",
     "code": "",
     "name": "Pap smear (BD SurePath)",
     "category": "Other",
@@ -532,7 +540,7 @@ window.CEDARS_TESTS = [
     "hold": false,
     "notes": "Standard stool workflow: submit all three separate ParaPak vials (yellow C & S, pink 10% formalin, white clean). Follow assay-specific specimen acceptance and transport requirements before collection. Site-confirmed collection: three-vial ParaPak kit, including yellow C & S Medium, pink 10% Formalin and white Clean Vial. Submit all three vials at room temperature. Confirm the ordered C. difficile assay and current Cedars acceptance before collection.",
     "slide": "3, 13",
-    "aliases": "C diff|C difficile|Clostridioides difficile|CDIFF|stool Cdiff",
+    "aliases": "C diff|C difficile|Clostridioides difficile|CDIFF|stool Cdiff|Clostridium difficile|CDI|C. diff",
     "blockReason": "",
     "containerType": "3-vial ParaPak",
     "sourceNote": "Site-confirmed workflow (October 21, 2026): C. difficile uses 3-vial ParaPak, room temperature"
@@ -550,7 +558,7 @@ window.CEDARS_TESTS = [
     "hold": false,
     "notes": "The 2023 guide lists eSwab for mpox, but specimen collection recommendations can change. Verify the CURRENT authorized assay and swab/media requirements with Cedars before collecting. Do not assume the 2023 medium remains acceptable.",
     "slide": "2",
-    "aliases": "monkeypox",
+    "aliases": "monkeypox|monkeypox virus|mpox lesion swab",
     "blockReason": "",
     "sourceNote": "Cedars 2023 swab collection guide mentions eSwab for mpox",
     "containerType": "eSwab"
@@ -567,7 +575,7 @@ window.CEDARS_TESTS = [
     "submit": "All three ParaPak vials (yellow C & S / pink formalin / white clean)",
     "sourceNote": "Local workflow: enteric viral PCR uses three-vial ParaPak",
     "notes": "Standard stool workflow: submit all three separate ParaPak vials (yellow C & S, pink 10% formalin, white clean). Follow assay-specific specimen acceptance and transport requirements before collection. Collect all three stool vials: yellow-cap C & S Medium, pink-cap 10% Formalin, and white-cap Clean Vial. Confirm the exact enteric virus assay and stability in current Cedars instructions.",
-    "aliases": "stool gi enteric viral panel PCR stool virus",
+    "aliases": "stool gi enteric viral panel PCR stool virus|stool virus panel|GI viral PCR|enteric viral PCR",
     "hold": false,
     "blockReason": "",
     "containerType": "3-vial ParaPak"
@@ -584,7 +592,7 @@ window.CEDARS_TESTS = [
     "submit": "UTM viral transport tube (red top)",
     "sourceNote": "Cedars Lexicomp screenshot: Ureaplasma urealyticum Culture, Genital MYCC",
     "notes": "Place urethral, vaginal or endometrial swab into UTM immediately after collection. This is the Ureaplasma CULTURE MYCC monograph, not a universal protocol for all Mycoplasma tests.",
-    "aliases": "ureaplasma genital culture mycc mycoplasma t-strain",
+    "aliases": "ureaplasma genital culture mycc mycoplasma t-strain|Ureaplasma culture|Ureaplasma urealyticum|U urealyticum culture|MYCC culture",
     "hold": false,
     "blockReason": "",
     "containerType": "UTM"
@@ -601,7 +609,7 @@ window.CEDARS_TESTS = [
     "submit": "Sterile specimen cup (CSF)",
     "sourceNote": "Cedars Lexicomp screenshot: CSF Culture, Routine CSFC / LAB268",
     "notes": "Submit CSF 1 mL preferred (0.5 mL minimum) in sterile unpreserved container. Deliver to lab immediately. When possible collect from CSF tube #2 or #3 to reduce contamination. Do NOT apply refrigerated body-fluid transport instructions to CSF without explicit current laboratory approval.",
-    "aliases": "CSF|CSF culture|cerebrospinal fluid|spinal fluid culture|gram stain CSF|CSFC|LAB268",
+    "aliases": "CSF|CSF culture|cerebrospinal fluid|spinal fluid culture|gram stain CSF|CSFC|LAB268|CSF bacterial culture|cerebrospinal fluid culture",
     "hold": false,
     "blockReason": "",
     "containerType": "Sterile container",
@@ -609,6 +617,7 @@ window.CEDARS_TESTS = [
   },
   {
     "id": "bone-marrow-culture",
+    "aliases": "marrow culture",
     "code": "",
     "qty": 1,
     "temp": "Room Temperature",
@@ -635,7 +644,7 @@ window.CEDARS_TESTS = [
     "submit": "eSwab (white top)",
     "sourceNote": "Cedars swab collection guide: eSwab for genital culture and yeast/fungus",
     "notes": "White-top eSwab for indicated genital bacterial or yeast swab cultures. Verify the test, collection site and assay-specific acceptance before collection.",
-    "aliases": "vaginal genital culture genital screen swab yeast",
+    "aliases": "vaginal genital culture genital screen swab yeast|genital culture|vaginal bacterial culture|vaginal yeast culture",
     "hold": false,
     "blockReason": "",
     "containerType": "eSwab"
@@ -652,13 +661,14 @@ window.CEDARS_TESTS = [
     "submit": "eSwab (white top)",
     "sourceNote": "Cedars swab collection guide: eSwab for abscess culture",
     "notes": "White-top eSwab for swab-based abscess culture. Deep aspirates or tissue require a different approved workflow; verify source and collection method.",
-    "aliases": "abscess wound bacterial culture",
+    "aliases": "abscess wound bacterial culture|abscess culture|abscess swab|wound abscess culture",
     "hold": false,
     "blockReason": "",
     "containerType": "eSwab"
   },
   {
     "id": "stool-calprotectin",
+    "aliases": "fecal calprotectin|faecal calprotectin|stool calprotectin",
     "code": "",
     "qty": 3,
     "temp": "Room Temperature",
@@ -676,6 +686,7 @@ window.CEDARS_TESTS = [
   },
   {
     "id": "stool-wbc",
+    "aliases": "fecal leukocytes|faecal leukocytes|stool leukocytes|fecal white blood cells",
     "code": "",
     "qty": 3,
     "temp": "Room Temperature",
@@ -703,7 +714,7 @@ window.CEDARS_TESTS = [
     "temp": "Room Temperature",
     "sourceNote": "Cedars Lexicomp monograph screenshot: Atypical Pneumonia PCR Panel MYCCHL, CS-Link LAB2604",
     "notes": "Nasopharyngeal swab in viral transport medium (VTM) or universal transport medium (UTM), per the supplied Cedars monograph screenshot. Local workflow uses red-top UTM. Method: PCR/microarray hybridization. Verify current stability, volume and handling requirements before collection; room temperature follows the Local workflow default.",
-    "aliases": "MYCCHL|Atypical Pneumonia|Mycoplasma pneumoniae PCR|Chlamydia pneumoniae PCR|Nasopharyngeal swab|NP swab",
+    "aliases": "MYCCHL|Atypical Pneumonia|Mycoplasma pneumoniae PCR|Chlamydia pneumoniae PCR|Nasopharyngeal swab|NP swab|atypical respiratory bacteria PCR|M pneumoniae PCR|C pneumoniae PCR|Chlamydophila pneumoniae PCR",
     "hold": false,
     "blockReason": "",
     "containerType": "UTM"
@@ -737,7 +748,7 @@ window.CEDARS_TESTS = [
     ],
     "notes": "CS-Link test code LAB2289 (CMIA). Cedars accepts 5 mL gold SST (preferred), 3 mL light green lithium-heparin PST or K2EDTA. Spin the gold-top SST to obtain serum; collection occurs in the original gold SST. At room temperature, specimens on clot/RBCs/gel are stable 8 hours; separated serum/plasma is stable 24 hours. Removed serum/plasma is stable 48 hours refrigerated or 15 days frozen. Confirm current handling and transport in Cedars Lexicomp.",
     "sourceNote": "Cedars Lexicomp screenshot: Procalcitonin, Serum or Plasma, CS-Link LAB2289 (CMIA)",
-    "aliases": "procalcitonin|PCT|sepsis|LAB2289",
+    "aliases": "procalcitonin|PCT|sepsis|LAB2289|procalcitonin blood",
     "hold": false,
     "blockReason": "",
     "volumeDisplay": "SST 5 mL preferred; PST 3 mL; K2EDTA volume verify"
@@ -756,7 +767,7 @@ window.CEDARS_TESTS = [
     "testMethod": "Hematology",
     "notes": "Cedars specifies one lavender-top 4 mL K2EDTA or K3EDTA tube. Submit whole blood without spinning. Stability: up to 24 hours at room temperature or refrigerated. Avoid clots; confirm current processing instructions.",
     "sourceNote": "Cedars Lexicomp screenshot: Erythrocyte Sedimentation Rate ESRD",
-    "aliases": "ESR|ESRD|sed rate|sedimentation rate",
+    "aliases": "ESR|ESRD|sed rate|sedimentation rate|erythrocyte sedimentation rate",
     "hold": false,
     "blockReason": "",
     "volumeDisplay": "4 mL whole blood"
@@ -786,7 +797,7 @@ window.CEDARS_TESTS = [
     ],
     "notes": "Cedars accepts a green-top 5 mL heparinized tube for plasma testing or a red-top serum tube. Confirm local plasma processing and whether the green tube is submitted as drawn. Reference states the test is ordered as random; document dose and collection timing. When clinically requested, reference timing is peak 0.5–2 hours after infusion, trough immediately before next dose (within 30 minutes). For red-top serum, clot 20–30 minutes and centrifuge per local validated centrifuge protocol. Refrigerate for transport per local Cedars workflow; confirm current stability requirements in Cedars Lexicomp.",
     "sourceNote": "Cedars Lexicomp screenshot: Vancomycin VANC, CS-Link LAB40",
-    "aliases": "vancomycin|vanc|vanco|vancomycin trough|vancomycin peak|LAB40",
+    "aliases": "vancomycin|vanc|vanco|vancomycin trough|vancomycin peak|LAB40|vancomycin drug level|vanc level|vanco level",
     "hold": false,
     "blockReason": "",
     "volumeDisplay": "Green-top 5 mL; red-top serum alternative, volume verify"
@@ -797,6 +808,7 @@ window.CEDARS_TESTS = [
 window.CEDARS_TESTS.push(...[
   {
     "id": "troponin-i",
+    "searchExclude": ["high sensitivity", "hs tni", "hstni", "hs ctni", "hsctni"],
     "code": "TRPI",
     "name": "Troponin I",
     "category": "Blood",
@@ -807,7 +819,7 @@ window.CEDARS_TESTS.push(...[
     "temp": "Room Temperature",
     "containerType": "Green heparin",
     "testMethod": "Cardiac biomarker",
-    "aliases": "troponin|troponin I|tnI|cTnI|high sensitivity troponin|hs TnI|TRPI",
+    "aliases": "troponin|troponin I|tnI|cTnI|TRPI|cardiac troponin I",
     "volumeDisplay": "One green-top 5 mL lithium-heparin tube",
     "sourceNote": "Troponin I (TRPI) appears on the April 2022 Cedars Outreach STAT menu. Green-top 5 mL tube and room-temperature STAT submission reflect the current local workflow instructions.",
     "statReference2022": true,
@@ -822,7 +834,7 @@ window.CEDARS_TESTS.push(...[
     "id": "newborn-total-bilirubin",
     "code": "TBIL",
     "name": "Total bilirubin (newborn, STAT)",
-    "aliases": "TBIL|total bili|total bilirubin|bilirubin total|neonatal bilirubin|newborn bilirubin|jaundice|microtainer|amber SST|amber SST microtainer",
+    "aliases": "TBIL|total bili|total bilirubin|bilirubin total|neonatal bilirubin|newborn bilirubin|jaundice|microtainer|amber SST|amber SST microtainer|newborn TBIL|neonatal total bilirubin",
     "category": "Blood",
     "specimen": "Newborn blood specimen (microtainer)",
     "collect": "Amber SST microtainer (accepted; red, mint green or dark green alternatives). PROTECT FROM LIGHT",
@@ -864,7 +876,7 @@ window.CEDARS_TESTS.push(...[
     "id": "newborn-direct-bilirubin",
     "code": "DBIL",
     "name": "Direct bilirubin (newborn, STAT)",
-    "aliases": "DBIL|direct bili|direct bilirubin|bilirubin direct|conjugated bilirubin|neonatal bilirubin|newborn bilirubin|jaundice|microtainer|amber SST|amber SST microtainer",
+    "aliases": "DBIL|direct bili|direct bilirubin|bilirubin direct|conjugated bilirubin|neonatal bilirubin|newborn bilirubin|jaundice|microtainer|amber SST|amber SST microtainer|newborn DBIL|neonatal direct bilirubin",
     "category": "Blood",
     "specimen": "Newborn blood specimen (microtainer)",
     "collect": "Amber SST microtainer (accepted; red, mint green or dark green alternatives). PROTECT FROM LIGHT",
@@ -922,7 +934,59 @@ window.CEDARS_TESTS.push({
   "statTat": "STAT 2 hours; routine 8 hours (laboratory reporting time; excludes transport).",
   "notes": "Keep the gray-top tube on ice from collection. Deliver directly to Cedars within 15 minutes for immediate processing, or return to the clinic lab within 15 minutes, centrifuge immediately, separate the plasma and freeze. Transport plasma frozen. Separated plasma is stable refrigerated or frozen for 3 days. Avoid fist clenching and exercise before collection; minimize tourniquet use. Confirm STAT acceptance and the clinic-processed frozen plasma route with Cedars before drawing. Do not collect if timely laboratory processing cannot be achieved.",
   "sourceNote": "Cedars-Sinai LAB95 (LACT) monograph supplied December 18, 2026. Confirm current STAT acceptance and transport; collection volume not specified.",
-  "aliases": "lactic acid|lactate|lactic acid blood|LACT|LAB95|gray top blood|grey top blood|sodium fluoride|potassium oxalate|chemistry",
+  "aliases": "lactic acid|lactate|lactic acid blood|LACT|LAB95|gray top blood|grey top blood|sodium fluoride|potassium oxalate|chemistry|blood lactate|plasma lactate|lactate STAT",
   "hold": false,
   "blockReason": ""
 });
+
+/* Cedars measles (rubeola) monographs supplied December 23, 2026. */
+window.CEDARS_TESTS.push(...[
+  {
+    "id": "measles-rubeola-immunity",
+    "code": "LAB657",
+    "name": "Measles (Rubeola) Immunity Screen",
+    "category": "Blood",
+    "specimen": "Serum",
+    "collect": "5 mL gold-top SST",
+    "submit": "5 mL gold-top SST",
+    "qty": 1,
+    "temp": "Room Temperature (refrigerate if delayed)",
+    "containerType": "Gold SST",
+    "volumeDisplay": "One 5 mL gold-top SST",
+    "testMethod": "IgG antibody (serology)",
+    "turnaround": "3–5 days; testing Monday, Tuesday and Thursday",
+    "storage": "Room temperature: maximum 8 hours. Refrigerated (2–8°C): up to 48 hours if not tested immediately. Frozen (−20°C): longer storage; maximum frozen duration not specified. Confirm frozen submission instructions with Cedars.",
+    "notes": "Immunity screening only (rubeola IgG); not a test for acute measles. Confirm processing requirements with Cedars. Reference index: negative 0.00–0.90, equivocal 0.91–1.09, positive >1.09.",
+    "sourceNote": "Cedars LAB657 monograph supplied December 23, 2026; confirm current requirements.",
+    "aliases": "measles|rubeola|measles virus|rubeola virus|measles antibody|rubeola antibody|measles Ab|rubeola Ab|measles immunity|rubeola immunity|measles immunity screen|rubeola immunity screen|measles immune status|rubeola immune status|measles titer|rubeola titer|measles IgG|rubeola IgG|measles antibody IgG|rubeola antibody IgG|measles IgG antibody|rubeola IgG antibody|measles Ab IgG|rubeola Ab IgG|IgG measles|IgG rubeola|measles immunity titer|rubeola immunity titer|LAB657|LAB 657",
+    "hold": false,
+    "blockReason": "",
+    "houseCallEligible": false,
+    "searchNotes": false,
+    "searchExclude": ["rubella", "german measles", "pcr"]
+  },
+  {
+    "id": "measles-antibody-panel",
+    "code": "",
+    "name": "Measles Antibody Panel",
+    "category": "Blood",
+    "specimen": "Serum (1 mL; minimum 0.5 mL)",
+    "collect": "5 mL gold-top SST",
+    "submit": "Separated serum in approved transport tube (confirm with Cedars)",
+    "qty": 1,
+    "temp": "Refrigerated",
+    "containerType": "Gold SST",
+    "volumeDisplay": "1 mL serum (minimum 0.5 mL)",
+    "testMethod": "IgG and IgM antibodies (referral laboratory)",
+    "requiresSerumSeparation": true,
+    "storage": "Keep separated serum refrigerated. Exact temperature range, maximum refrigerated stability and frozen storage acceptance are not specified in the referral monograph; confirm with Cedars before collection or dispatch.",
+    "notes": "Referral laboratory test includes measles (rubeola) IgG and IgM. Collect in a gold-top SST per the locally confirmed workflow; separate serum and submit 1 mL refrigerated (minimum 0.5 mL). Confirm the current order code, submission tube, processing, stability, referral acceptance and turnaround time with Cedars before collection or dispatch. For suspected acute measles, coordinate with public health for RT-PCR and serology; do not delay reporting while awaiting results.",
+    "sourceNote": "Cedars Measles Antibody Panel monograph, last updated August 19, 2013; supplied December 23, 2026. Gold-top SST collection confirmed by Lab Supervisor December 23, 2026; other current referral requirements need confirmation.",
+    "aliases": "measles|rubeola|measles virus|rubeola virus|measles antibody|rubeola antibody|measles Ab|rubeola Ab|measles antibody panel|rubeola antibody panel|measles IgM|rubeola IgM|measles antibody IgM|rubeola antibody IgM|measles IgM antibody|rubeola IgM antibody|measles Ab IgM|rubeola Ab IgM|IgM measles|IgM rubeola|measles IgG IgM|rubeola IgG IgM|measles IgG and IgM|rubeola IgG and IgM|measles IgG/IgM|rubeola IgG/IgM|measles serology|rubeola serology",
+    "hold": false,
+    "blockReason": "",
+    "houseCallEligible": false,
+    "searchNotes": false,
+    "searchExclude": ["rubella", "german measles", "pcr"]
+  }
+]);

@@ -190,6 +190,7 @@
   function rank(test, query) {
     const q = norm(query);
     if (!q) return 1;
+    if (test.searchExclude?.some(term => (" " + q + " ").includes(" " + norm(term) + " "))) return 0;
     const n = norm(test.name);
     const c = compact(test.code);
     const aliases = norm(test.aliases || '');
@@ -197,11 +198,13 @@
     if (compact(q) === c && c) return 100;
     if (test.secondaryCode && compact(q) === compact(test.secondaryCode)) return 100;
     if (q === n) return 99;
-    if (n.startsWith(q)) return 90;
-    if (n.includes(q)) return 75;
-    if (aliases.includes(q)) return 65;
+    const phrase=(value,term)=>(" "+value+" ").includes(" "+term+" ");
+    if (q.length>=3&&!/\d/.test(q)&&n.startsWith(q)) return 90;
+    if (phrase(n,q)) return 75;
+    if (phrase(aliases,q)) return 65;
     const words = q.split(' ').filter(Boolean);
-    if (words.every((word) => text.includes(word))) return 45 + Math.min(words.length, 10);
+    const smart=window.LAB_SMART_SEARCH;
+    if (smart ? smart.matches(text,query) : words.every(word=>text.split(" ").some(token=>word===token||(word.length>=3&&!/\d/.test(word)&&token.startsWith(word))))) return 45 + Math.min(words.length, 10);
     if (q.length > 4 && editDistance(compact(q), compact(n)) <= 2) return 30;
     if (words.length === 1 && words[0].length > 4 &&
         n.split(' ').some((w) => editDistance(w, words[0]) <= 1)) return 25;
@@ -300,6 +303,7 @@
       parts.push('Volume: ' + volume);
     if (test.statLocalWorkflow) parts.push('Newborn STAT · ONE FULL amber SST microtainer for TBIL + DBIL · PROTECT FROM LIGHT · CALL APOLLO · 2h from Cedars receipt');
     if (test.statTat && !test.statLocalWorkflow) parts.push(test.statTat);
+    if (test.turnaround) parts.push('Turnaround: ' + test.turnaround);
     if (test.secondaryCode) parts.push('Code: ' + test.secondaryCode);
     return parts.filter(Boolean).join(' · ');
   };
@@ -310,7 +314,7 @@
     test.category === 'Stool' &&
     (test.id === 'fecal-fit' || /\b(?:FOBT-CHEK|FIT sampling bottle|dedicated stool collection kit)\b/i.test(String(test.collect || '')));
   const collectionContainer = (test) =>
-    test.requiresPlasmaSeparation ? test.collect :
+    (test.requiresPlasmaSeparation || test.requiresSerumSeparation) ? test.collect :
     requiresOriginalStoolKit(test) ? test.collect :
     (test.category === 'Urine' || test.category === 'Stool') ? 'Sterile cup' :
     // For swabs and culture bottles, the transport kit IS the collection
@@ -339,7 +343,7 @@
     // Explicit plasma-separation and urine/stool preservative workflows show transfer
     // arrows. Swab transport kits and blood culture bottles are used directly
     // to collect the specimen, not transferred after the collection.
-    const transfer = (test.requiresPlasmaSeparation || test.category === 'Urine' || test.category === 'Stool') && !unchanged;
+    const transfer = (test.requiresPlasmaSeparation || test.requiresSerumSeparation || test.category === 'Urine' || test.category === 'Stool') && !unchanged;
     const cls = specimenClass(test.category);
     const pill = (value, role) =>
       '<span class="cedars-container-name ' + cls + '" aria-label="' + role + '">' + esc(value) + '</span>';
@@ -441,7 +445,7 @@
        (test.statReference2022 ? '<div class="cedars-stat-legacy-tag" title="Listed on the April 2022 Cedars outreach STAT reference. Verify current availability.">STAT ELIGIBLE</div>' : '') +
        (test.statLocalWorkflow ? '<div class="cedars-stat-local-tag" title="Local newborn STAT workflow; TAT begins when Cedars receives the specimen.">NEWBORN STAT · 2H AFTER RECEIPT</div>' : '') +
       (test.hold ? '<span class="cedars-hold">' + esc(test.blockReason || 'Collection requirements pending review') + '</span>' : '') + '</td>' +
-      '<td><div class="cedars-container-cell">' + photoArt(test.requiresPlasmaSeparation ? test.collect : primaryCedarsMenuContainer(test), 'table') +
+      '<td><div class="cedars-container-cell">' + photoArt((test.requiresPlasmaSeparation || test.requiresSerumSeparation) ? test.collect : primaryCedarsMenuContainer(test), 'table') +
       '<div class="cedars-container-copy"><div class="cedars-specimen-name">' + esc(primaryCedarsMenuSpecimen(test)) + '</div>' +
       cedarsMenuContainerPath({...test, submit: primaryCedarsMenuContainer(test)}) + '</div></div></td>' +
       '<td><span class="badge ' + (isUnknown(test) ? 'temp-unknown' : bagClass(transportBucket(test))) + '">' +
@@ -550,7 +554,7 @@
       (showCartDetails ? '<div class="cedars-cart-details"><div class="cedars-cart-art-row">' +
         photoArt(collectionContainer(test), 'small') + '<div><b>Collect</b> ' + esc(collectionContainer(test)) + '</div></div>' +
         '</div><div><b>Submit</b> ' + esc(test.submit) + '</div><div><b>Transport</b> ' +
-        esc(test.temp) + '</div><p>' + esc(test.notes || 'Verify current requirements.') +
+        esc(test.temp) + '</div>' + (test.storage ? '<div><b>Storage / stability</b> ' + esc(test.storage) + '</div>' : '') + '<p>' + esc(test.notes || 'Verify current requirements.') +
         '</p><span class="cedars-source">' + esc(source(test)) + '</span></div>' : '') +
       '</article>').join('') :
       '<div class="cedars-empty">No tests selected.</div>';
@@ -704,7 +708,9 @@
           ).join('') + '</ul><small>The cart uses the default tube only. Confirm the selected alternative and adjust collection instructions before collecting.</small></dd>'
         : '') +
       '<dt>Transport</dt><dd>' + esc(test.temp) + '</dd>' +
+      (test.storage ? '<dt>Storage / stability</dt><dd>' + esc(test.storage) + '</dd>' : '') +
       (test.statTat && !test.statLocalWorkflow ? '<dt>Turnaround</dt><dd>' + esc(test.statTat) + '</dd>' : '') +
+      (test.turnaround ? '<dt>Turnaround / testing days</dt><dd>' + esc(test.turnaround) + '</dd>' : '') +
       '<dt>Handling notes</dt><dd>' + esc(test.notes || 'Verify current requirements.') + '</dd>' +
       '<dt>Source</dt><dd>' + esc(source(test)) + '</dd></dl>';
     $('cedarsInfoDialog').showModal();
@@ -737,7 +743,7 @@
     // First-stream, clean-catch, and first-morning AFB collection remain separate.
     // Each test still has its own required transport tube and fill/handling rules.
     const initialCollection = (test) => collectionContainer(test);
-    const mustTransfer = (test) => test.requiresPlasmaSeparation || ((test.category === 'Urine' || test.category === 'Stool') &&
+    const mustTransfer = (test) => test.requiresPlasmaSeparation || test.requiresSerumSeparation || ((test.category === 'Urine' || test.category === 'Stool') &&
       !requiresOriginalStoolKit(test) &&
       !/^(?:sterile\s+)?(?:specimen\s+)?(?:cup|container)(?:\s*\(urine\))?$/i.test(String(test.submit || '').trim()) &&
       !/^sterile\s+(?:specimen\s+)?cup\s*\(urine\)$/i.test(String(test.submit || '').trim()));
@@ -753,6 +759,7 @@
     };
     const transferDirections = (test) => {
       if (test.requiresPlasmaSeparation) return '<small class="cedars-print-submit-step"><strong>Direct to Cedars on ice within 15 min, or reach clinic lab within 15 min; spin immediately, separate plasma, freeze and transport frozen.</strong> Confirm Cedars acceptance.</small>';
+      if (test.requiresSerumSeparation) return '<small class="cedars-print-submit-step"><strong>Separate serum and refrigerate; submit 1 mL (minimum 0.5 mL).</strong> Confirm processing and transport container requirements with Cedars before drawing.</small>';
       if (!mustTransfer(test)) return '<small class="cedars-print-submit-step is-original">' +
         (requiresOriginalStoolKit(test) ? 'Submit the original stool sampling bottle.' :
           'Submit the original sterile cup.') + ' No transfer needed.</small>';
@@ -859,9 +866,11 @@
             ? '<small class="cedars-print-test-code">' +
               esc([test.code,test.secondaryCode].filter(Boolean).join(' / ')) + '</small>' : '') +
           printDetailContainerPath(test) +
-          ((test.requiresPlasmaSeparation || test.category === 'Urine' || test.category === 'Stool')
+          ((test.requiresPlasmaSeparation || test.requiresSerumSeparation || test.category === 'Urine' || test.category === 'Stool')
             ? transferDirections(test) : '') +
           (test.statTat && !test.statLocalWorkflow ? '<small class="cedars-print-count-note">' + esc(test.statTat) + '</small>' : '') +
+          (test.turnaround ? '<small class="cedars-print-count-note">' + esc(test.turnaround) + '</small>' : '') +
+          (test.storage ? '<small class="cedars-print-count-note"><strong>Storage / stability:</strong> ' + esc(test.storage) + '</small>' : '') +
           (test.category === 'Stool' && countFor(test)>1
             ? '<small class="cedars-print-count-note">' +
               countFor(test) + ' separate kit vials (standard)</small>' : '') +
